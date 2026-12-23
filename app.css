@@ -357,3 +357,25 @@ main#view {
   .row { padding:16px; }
   .rc, .rc .cover, .rc .ph { width:70px; height:100px; flex-basis:70px; }
 }
+
+/* ---------- دکمه‌ی تنظیمات (گوشه‌ی بالا) و پنجره‌ی تنظیمات ---------- */
+.gear {
+  position:absolute; top:12px; inset-inline-end:12px; z-index:2;
+  width:36px; height:36px; border-radius:50%;
+  border:1px solid var(--line); background:var(--surface); color:var(--accent);
+  font-size:18px; line-height:1; box-shadow:0 8px 16px -12px var(--shadow);
+}
+.topbar { position:sticky; }
+.settings-sheet { padding:10px 20px 18px; }
+.grab { width:44px; height:5px; border-radius:999px; background:var(--line); margin:4px auto 14px; }
+.settings-row {
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:14px 14px; margin-bottom:10px; border-radius:16px;
+  background:var(--bg2); border:1px solid var(--line);
+}
+.settings-row select {
+  flex:1; max-width:60%; height:40px; border-radius:12px;
+  border:1px solid var(--line); background:var(--surface); color:var(--ink);
+  font:inherit; font-size:14px; padding:0 10px;
+}
+.settings-sheet .ghost-btn { margin-top:6px; }

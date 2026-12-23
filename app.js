@@ -327,6 +327,9 @@
     else if (S.mode === "search" && S.q) runSearch(S.q);
   });
   $("#theme").addEventListener("change", (e) => { S.theme = e.target.value; LS.set("theme", S.theme); applyAll(); });
+  $("#gear").addEventListener("click", () => ($("#settings").hidden = false));
+  $("#settings-close").addEventListener("click", () => ($("#settings").hidden = true));
+  $("#settings").addEventListener("click", (e) => { if (e.target.id === "settings") $("#settings").hidden = true; });
 
   /* ---------- background: drifting golden motes ---------- */
   function startBg() {

@@ -16,6 +16,7 @@
   <canvas id="bg" aria-hidden="true"></canvas>
 
   <header class="topbar">
+    <button id="gear" class="gear" type="button" aria-label="Settings">⚙</button>
     <div class="stats">
       <div class="stat"><span id="lbl-internal" class="stat-label"></span><b id="count-internal">—</b></div>
       <div class="stat"><span id="lbl-external" class="stat-label"></span><b id="count-external">72M+</b></div>
@@ -28,11 +29,6 @@
     </div>
     <p id="hint" class="hint" hidden></p>
 
-    <div class="controls">
-      <label class="field"><span id="lbl-lang" class="field-label"></span><select id="lang"></select></label>
-      <label class="field"><span id="lbl-theme" class="field-label"></span><select id="theme"></select></label>
-    </div>
-
     <div class="actions" id="actions" hidden>
       <button id="btn-external" class="chip-btn" type="button"></button>
       <button id="btn-deep" class="chip-btn primary" type="button"></button>
@@ -43,6 +39,15 @@
 
   <div id="float-ad" class="float-ad" hidden></div>
   <div id="toast" class="toast" hidden></div>
+
+  <div id="settings" class="modal" hidden>
+    <div class="sheet settings-sheet" role="dialog" aria-modal="true">
+      <div class="grab" aria-hidden="true"></div>
+      <div class="settings-row"><span id="lbl-lang" class="field-label"></span><select id="lang"></select></div>
+      <div class="settings-row"><span id="lbl-theme" class="field-label"></span><select id="theme"></select></div>
+      <button id="settings-close" class="ghost-btn" type="button">✕</button>
+    </div>
+  </div>
 
   <div id="modal" class="modal" hidden>
     <div class="sheet" role="dialog" aria-modal="true">

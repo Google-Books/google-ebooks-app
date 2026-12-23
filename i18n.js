@@ -1,97 +1,29 @@
-window.RTL_LANGS = ["fa", "ar", "he"];
+// زبان‌های رابط برنامه: ۱۵ زبان ربات + مالایالامی و عبری. کلیدها در همه‌ی زبان‌ها یکسان‌اند.
+window.RTL_LANGS = ["fa", "prs", "ps", "ur", "ar", "he"];
 window.LANGS = [
-  { code: "en", name: "English" },
-  { code: "fa", name: "فارسی" },
-  { code: "ar", name: "العربية" },
-  { code: "he", name: "עברית" },
-  { code: "ml", name: "മലയാളം" }
+  { code: "en", name: "English" }, { code: "fa", name: "فارسی" }, { code: "prs", name: "دری" },
+  { code: "ps", name: "پښتو" }, { code: "ur", name: "اردو" }, { code: "hi", name: "हिन्दी" },
+  { code: "bn", name: "বাংলা" }, { code: "zh", name: "中文" }, { code: "ar", name: "العربية" },
+  { code: "ru", name: "Русский" }, { code: "es", name: "Español" }, { code: "pt", name: "Português" },
+  { code: "fr", name: "Français" }, { code: "de", name: "Deutsch" }, { code: "ja", name: "日本語" },
+  { code: "ml", name: "മലയാളം" }, { code: "he", name: "עברית" }
 ];
 window.I18N = {
-  en: {
-    search_placeholder: "Search by title or author", external: "External search", deep: "Deep search",
-    loading: "Loading…", error: "Something went wrong. Please try again.", retry: "Try again",
-    no_results: "No books found in our library.", results_count: "{n} results",
-    limit_title: "Search limit reached", limit_text: "You've used today's searches. Subscribe to keep searching.",
-    limit_used: "You've used today's 5 searches. Subscribe to keep going.", subscribe: "Activate subscription",
-    close: "Close", sending_book: "Sending your book…", download: "Download book", summary: "Summary",
-    author: "Author", format: "Format", genre: "Genre", language: "Language", back: "Back",
-    stat_internal: "library books", stat_external: "external sources", topics_empty: "No topics yet.",
-    theme_book: "Book", theme_mono: "Black & White", theme_night: "Night", theme_ocean: "Ocean", theme_graphite: "Graphite"
-  },
-  fa: {
-    search_placeholder: "جستجوی کتاب با عنوان یا نویسنده", external: "جستجوی خارجی", deep: "جستجوی عمیق",
-    loading: "در حال بارگذاری…", error: "مشکلی پیش آمد. لطفاً دوباره تلاش کنید.", retry: "تلاش دوباره",
-    no_results: "کتابی در منابع داخلی پیدا نشد.", results_count: "{n} نتیجه",
-    limit_title: "محدودیت جستجو", limit_text: "جستجوهای امروز شما تمام شده است. برای ادامه اشتراک تهیه کنید.",
-    limit_used: "۵ جستجوی امروز شما تمام شد. برای ادامه اشتراک تهیه کنید.", subscribe: "فعال‌سازی اشتراک",
-    close: "بستن", sending_book: "در حال فرستادن کتاب…", download: "دانلود کتاب", summary: "خلاصه",
-    author: "نویسنده", format: "فرمت", genre: "ژانر", language: "زبان", back: "بازگشت",
-    stat_internal: "کتاب داخلی", stat_external: "منبع خارجی", topics_empty: "هنوز موضوعی وجود ندارد.",
-    theme_book: "کتابی", theme_mono: "سیاه و سفید", theme_night: "شب", theme_ocean: "اقیانوس", theme_graphite: "گرافیت"
-  },
-  ar: {
-    search_placeholder: "ابحث عن كتاب بالعنوان أو المؤلف", external: "بحث خارجي", deep: "بحث عميق",
-    loading: "جارٍ التحميل…", error: "حدث خطأ. حاول مرة أخرى.", retry: "إعادة المحاولة",
-    no_results: "لم يتم العثور على كتب في مكتبتنا.", results_count: "{n} نتيجة",
-    limit_title: "تم بلوغ حد البحث", limit_text: "استنفدت عمليات البحث لهذا اليوم. اشترك لمتابعة البحث.",
-    limit_used: "استنفدت بحوث اليوم الخمسة. اشترك للمتابعة.", subscribe: "تفعيل الاشتراك",
-    close: "إغلاق", sending_book: "جارٍ إرسال الكتاب…", download: "تحميل الكتاب", summary: "الملخص",
-    author: "المؤلف", format: "الصيغة", genre: "النوع", language: "اللغة", back: "رجوع",
-    stat_internal: "كتب داخلية", stat_external: "مصادر خارجية", topics_empty: "لا توجد موضوعات بعد.",
-    theme_book: "كتابي", theme_mono: "أبيض وأسود", theme_night: "ليلي", theme_ocean: "محيط", theme_graphite: "جرافيت"
-  },
-  he: {
-    search_placeholder: "חיפוש לפי כותרת או מחבר", external: "חיפוש חיצוני", deep: "חיפוש מעמיק",
-    loading: "טוען…", error: "משהו השתבש. נסו שוב.", retry: "נסו שוב",
-    no_results: "לא נמצאו ספרים בספרייה שלנו.", results_count: "{n} תוצאות",
-    limit_title: "הגעתם למגבלת החיפוש", limit_text: "סיימתם את חיפושי היום. הירשמו כדי להמשיך.",
-    limit_used: "סיימתם את 5 החיפושים של היום. הירשמו להמשך.", subscribe: "הפעלת מנוי",
-    close: "סגירה", sending_book: "שולח את הספר…", download: "הורדת ספר", summary: "תקציר",
-    author: "מחבר", format: "פורמט", genre: "ז'אנר", language: "שפה", back: "חזרה",
-    stat_internal: "ספרים פנימיים", stat_external: "מקורות חיצוניים", topics_empty: "אין עדיין נושאים.",
-    theme_book: "ספרי", theme_mono: "שחור ולבן", theme_night: "לילה", theme_ocean: "אוקיינוס", theme_graphite: "גרפיט"
-  },
-  ml: {
-    search_placeholder: "തലക്കെട്ടോ എഴുത്തുകാരനോ വഴി തിരയുക", external: "ബാഹ്യ തിരയൽ", deep: "ആഴത്തിലുള്ള തിരയൽ",
-    loading: "ലോഡ് ചെയ്യുന്നു…", error: "എന്തോ പിശക് സംഭവിച്ചു. വീണ്ടും ശ്രമിക്കുക.", retry: "വീണ്ടും ശ്രമിക്കുക",
-    no_results: "ഞങ്ങളുടെ ലൈബ്രറിയിൽ പുസ്തകങ്ങളൊന്നും കണ്ടെത്തിയില്ല.", results_count: "{n} ഫലങ്ങൾ",
-    limit_title: "തിരയൽ പരിധി എത്തി", limit_text: "ഇന്നത്തെ തിരയലുകൾ തീർന്നു. തുടരാൻ സബ്സ്ക്രിപ്ഷൻ എടുക്കുക.",
-    limit_used: "ഇന്നത്തെ 5 തിരയലുകൾ തീർന്നു. തുടരാൻ സബ്സ്ക്രൈബ് ചെയ്യുക.", subscribe: "സബ്സ്ക്രിപ്ഷൻ സജീവമാക്കുക",
-    close: "അടയ്ക്കുക", sending_book: "പുസ്തകം അയയ്ക്കുന്നു…", download: "പുസ്തകം ഡൗൺലോഡ് ചെയ്യുക", summary: "സംഗ്രഹം",
-    author: "എഴുത്തുകാരൻ", format: "ഫോർമാറ്റ്", genre: "വിഭാഗം", language: "ഭാഷ", back: "തിരികെ",
-    stat_internal: "ആന്തരിക പുസ്തകങ്ങൾ", stat_external: "ബാഹ്യ ഉറവിടങ്ങൾ", topics_empty: "വിഷയങ്ങളൊന്നുമില്ല.",
-    theme_book: "പുസ്തകം", theme_mono: "കറുപ്പും വെളുപ്പും", theme_night: "രാത്രി", theme_ocean: "സമുദ്രം", theme_graphite: "ഗ്രാഫൈറ്റ്"
-  }
+  en: { search_placeholder:"Search by title or author", search_hint:"Type at least 3 letters", external:"External search", deep:"Deep search", loading:"Loading…", error:"Something went wrong. Please try again.", retry:"Try again", no_results:"No books found", results_count:"{n} results", results_more:"{n}+ results", limit_title:"Daily limit reached", limit_text:"You've used today's free searches. Subscribe for unlimited access.", limit_used:"{n}/{max} today", subscribe:"Activate subscription", close:"Close", sending_book:"Sending the book to your chat…", download:"Open book", summary:"Summary", author:"Author", format:"Format", genre:"Genre", language:"Language", back:"Back", stat_internal:"Books in our library", stat_external:"External sources", topics_empty:"No topics yet", label_language:"Language", label_theme:"Theme", theme_book:"Book", theme_mono:"Black & white", theme_night:"Night", theme_ocean:"Ocean", theme_graphite:"Graphite", unavailable:"Not available", settings:"Settings" },
+  fa: { search_placeholder:"جستجو بر اساس عنوان یا نویسنده", search_hint:"حداقل ۳ حرف تایپ کنید", external:"جستجوی خارجی", deep:"جستجوی عمیق", loading:"در حال بارگذاری…", error:"مشکلی پیش آمد. لطفاً دوباره تلاش کنید.", retry:"تلاش دوباره", no_results:"کتابی پیدا نشد", results_count:"{n} نتیجه", results_more:"بیش از {n} نتیجه", limit_title:"سقف جستجوی امروز پر شد", limit_text:"جستجوهای رایگان امروزتان تمام شد. برای دسترسی نامحدود اشتراک فعال کنید.", limit_used:"{n} از {max} امروز", subscribe:"فعال کردن اشتراک", close:"بستن", sending_book:"در حال ارسال کتاب به گفتگو…", download:"باز کردن کتاب", summary:"خلاصه", author:"نویسنده", format:"فرمت", genre:"ژانر", language:"زبان", back:"بازگشت", stat_internal:"کتاب‌های داخلی", stat_external:"منابع خارجی", topics_empty:"هنوز موضوعی نیست", label_language:"زبان", label_theme:"تم", theme_book:"کتابی", theme_mono:"سیاه و سفید", theme_night:"شب", theme_ocean:"اقیانوس", theme_graphite:"گرافیت", unavailable:"در دسترس نیست", settings:"تنظیمات" },
+  ps: { search_placeholder:"د سرلیک یا لیکوال له مخې ولټوئ", search_hint:"لږترلږه ۳ توري ولیکئ", external:"بهرنی لټون", deep:"ژور لټون", loading:"بارول کیږي…", error:"یوه ستونزه رامنځته شوه. بیا هڅه وکړئ.", retry:"بیا هڅه", no_results:"هیڅ کتاب ونه موندل شو", results_count:"{n} پایلې", results_more:"له {n} څخه ډیرې پایلې", limit_title:"د ورځې حد ډک شو", limit_text:"د نن وړیا لټونونه مو وکارول. د نامحدود لاسرسي لپاره ګډون فعال کړئ.", limit_used:"{n} له {max} نن", subscribe:"ګډون فعالول", close:"تړل", sending_book:"کتاب ستاسو خبرو ته لیږل کیږي…", download:"کتاب خلاصول", summary:"لنډیز", author:"لیکوال", format:"ب‌ڼه", genre:"ژانر", language:"ژبه", back:"شاته", stat_internal:"زموږ کتابتون کتابونه", stat_external:"بهرني سرچینې", topics_empty:"تر اوسه موضوع نشته", label_language:"ژبه", label_theme:"ټیم", theme_book:"کتابي", theme_mono:"تور او سپین", theme_night:"شپه", theme_ocean:"سمندر", theme_graphite:"ګرافیت", unavailable:"شتون نلري", settings:"امستنې" },
+  ur: { search_placeholder:"عنوان یا مصنف سے تلاش کریں", search_hint:"کم از کم 3 حروف لکھیں", external:"بیرونی تلاش", deep:"گہری تلاش", loading:"لوڈ ہو رہا ہے…", error:"کچھ غلط ہو گیا۔ براہ کرم دوبارہ کوشش کریں۔", retry:"دوبارہ کوشش", no_results:"کوئی کتاب نہیں ملی", results_count:"{n} نتائج", results_more:"{n}+ نتائج", limit_title:"آج کی حد مکمل ہو گئی", limit_text:"آج کی مفت تلاشیں ختم ہو گئیں۔ لامحدود رسائی کے لیے سبسکرائب کریں۔", limit_used:"آج {n}/{max}", subscribe:"سبسکرپشن فعال کریں", close:"بند کریں", sending_book:"کتاب آپ کی چیٹ میں بھیجی جا رہی ہے…", download:"کتاب کھولیں", summary:"خلاصہ", author:"مصنف", format:"فارمیٹ", genre:"صنف", language:"زبان", back:"واپس", stat_internal:"ہماری لائبریری کی کتابیں", stat_external:"بیرونی ذرائع", topics_empty:"ابھی کوئی موضوع نہیں", label_language:"زبان", label_theme:"تھیم", theme_book:"کتابی", theme_mono:"سیاہ و سفید", theme_night:"رات", theme_ocean:"سمندر", theme_graphite:"گریفائٹ", unavailable:"دستیاب نہیں", settings:"ترتیبات" },
+  hi: { search_placeholder:"शीर्षक या लेखक से खोजें", search_hint:"कम से कम 3 अक्षर लिखें", external:"बाहरी खोज", deep:"गहन खोज", loading:"लोड हो रहा है…", error:"कुछ गलत हो गया। कृपया फिर से प्रयास करें।", retry:"पुनः प्रयास", no_results:"कोई पुस्तक नहीं मिली", results_count:"{n} परिणाम", results_more:"{n}+ परिणाम", limit_title:"आज की सीमा पूरी हो गई", limit_text:"आज की मुफ़्त खोजें समाप्त हो गईं। असीमित पहुँच के लिए सदस्यता लें।", limit_used:"आज {n}/{max}", subscribe:"सदस्यता सक्रिय करें", close:"बंद करें", sending_book:"पुस्तक आपकी चैट में भेजी जा रही है…", download:"पुस्तक खोलें", summary:"सारांश", author:"लेखक", format:"प्रारूप", genre:"शैली", language:"भाषा", back:"वापस", stat_internal:"हमारी लाइब्रेरी की पुस्तकें", stat_external:"बाहरी स्रोत", topics_empty:"अभी कोई विषय नहीं", label_language:"भाषा", label_theme:"थीम", theme_book:"पुस्तक", theme_mono:"काला और सफ़ेद", theme_night:"रात", theme_ocean:"महासागर", theme_graphite:"ग्रेफ़ाइट", unavailable:"उपलब्ध नहीं", settings:"सेटिंग्स" },
+  bn: { search_placeholder:"শিরোনাম বা লেখক দিয়ে খুঁজুন", search_hint:"কমপক্ষে ৩টি অক্ষর লিখুন", external:"বাইরের অনুসন্ধান", deep:"গভীর অনুসন্ধান", loading:"লোড হচ্ছে…", error:"কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।", retry:"আবার চেষ্টা", no_results:"কোনো বই পাওয়া যায়নি", results_count:"{n}টি ফলাফল", results_more:"{n}+ ফলাফল", limit_title:"আজকের সীমা শেষ", limit_text:"আজকের বিনামূল্যের অনুসন্ধান শেষ। সীমাহীন ব্যবহারের জন্য সাবস্ক্রাইব করুন।", limit_used:"আজ {n}/{max}", subscribe:"সাবস্ক্রিপশন সক্রিয় করুন", close:"বন্ধ", sending_book:"বইটি আপনার চ্যাটে পাঠানো হচ্ছে…", download:"বই খুলুন", summary:"সারসংক্ষেপ", author:"লেখক", format:"ফরম্যাট", genre:"ধরন", language:"ভাষা", back:"ফিরে যান", stat_internal:"আমাদের লাইব্রেরির বই", stat_external:"বাইরের উৎস", topics_empty:"এখনো কোনো বিষয় নেই", label_language:"ভাষা", label_theme:"থিম", theme_book:"বই", theme_mono:"সাদা-কালো", theme_night:"রাত", theme_ocean:"মহাসাগর", theme_graphite:"গ্রাফাইট", unavailable:"উপলব্ধ নয়", settings:"সেটিংস" },
+  zh: { search_placeholder:"按书名或作者搜索", search_hint:"请至少输入 3 个字", external:"外部搜索", deep:"深度搜索", loading:"加载中…", error:"出错了，请重试。", retry:"重试", no_results:"未找到图书", results_count:"{n} 个结果", results_more:"{n}+ 个结果", limit_title:"已达今日上限", limit_text:"今日免费搜索次数已用完。订阅即可无限使用。", limit_used:"今日 {n}/{max}", subscribe:"开通订阅", close:"关闭", sending_book:"正在将图书发送到您的聊天…", download:"打开图书", summary:"简介", author:"作者", format:"格式", genre:"类型", language:"语言", back:"返回", stat_internal:"馆藏图书", stat_external:"外部来源", topics_empty:"暂无主题", label_language:"语言", label_theme:"主题", theme_book:"书卷", theme_mono:"黑白", theme_night:"夜间", theme_ocean:"海洋", theme_graphite:"石墨", unavailable:"暂不可用", settings:"设置" },
+  ar: { search_placeholder:"ابحث بالعنوان أو المؤلف", search_hint:"اكتب 3 أحرف على الأقل", external:"بحث خارجي", deep:"بحث عميق", loading:"جارٍ التحميل…", error:"حدث خطأ ما. يرجى المحاولة مرة أخرى.", retry:"حاول مجدداً", no_results:"لم يتم العثور على كتب", results_count:"{n} نتيجة", results_more:"أكثر من {n} نتيجة", limit_title:"تم بلوغ الحد اليومي", limit_text:"انتهت عمليات البحث المجانية لليوم. اشترك للوصول غير المحدود.", limit_used:"{n} من {max} اليوم", subscribe:"تفعيل الاشتراك", close:"إغلاق", sending_book:"جارٍ إرسال الكتاب إلى محادثتك…", download:"فتح الكتاب", summary:"الملخص", author:"المؤلف", format:"الصيغة", genre:"النوع", language:"اللغة", back:"رجوع", stat_internal:"كتب مكتبتنا", stat_external:"المصادر الخارجية", topics_empty:"لا توجد موضوعات بعد", label_language:"اللغة", label_theme:"السمة", theme_book:"كتاب", theme_mono:"أبيض وأسود", theme_night:"ليلي", theme_ocean:"محيط", theme_graphite:"جرافيت", unavailable:"غير متاح", settings:"الإعدادات" },
+  ru: { search_placeholder:"Поиск по названию или автору", search_hint:"Введите хотя бы 3 буквы", external:"Внешний поиск", deep:"Глубокий поиск", loading:"Загрузка…", error:"Что-то пошло не так. Попробуйте ещё раз.", retry:"Повторить", no_results:"Книги не найдены", results_count:"Результатов: {n}", results_more:"Более {n} результатов", limit_title:"Дневной лимит исчерпан", limit_text:"Бесплатные поиски на сегодня закончились. Оформите подписку для безлимитного доступа.", limit_used:"Сегодня {n}/{max}", subscribe:"Активировать подписку", close:"Закрыть", sending_book:"Книга отправляется в ваш чат…", download:"Открыть книгу", summary:"Описание", author:"Автор", format:"Формат", genre:"Жанр", language:"Язык", back:"Назад", stat_internal:"Книги в нашей библиотеке", stat_external:"Внешние источники", topics_empty:"Тем пока нет", label_language:"Язык", label_theme:"Тема", theme_book:"Книжная", theme_mono:"Чёрно-белая", theme_night:"Ночная", theme_ocean:"Океан", theme_graphite:"Графит", unavailable:"Недоступно", settings:"Настройки" },
+  es: { search_placeholder:"Buscar por título o autor", search_hint:"Escribe al menos 3 letras", external:"Búsqueda externa", deep:"Búsqueda profunda", loading:"Cargando…", error:"Algo salió mal. Inténtalo de nuevo.", retry:"Reintentar", no_results:"No se encontraron libros", results_count:"{n} resultados", results_more:"Más de {n} resultados", limit_title:"Límite diario alcanzado", limit_text:"Se acabaron tus búsquedas gratuitas de hoy. Suscríbete para acceso ilimitado.", limit_used:"Hoy {n}/{max}", subscribe:"Activar suscripción", close:"Cerrar", sending_book:"Enviando el libro a tu chat…", download:"Abrir libro", summary:"Resumen", author:"Autor", format:"Formato", genre:"Género", language:"Idioma", back:"Atrás", stat_internal:"Libros en nuestra biblioteca", stat_external:"Fuentes externas", topics_empty:"Aún no hay temas", label_language:"Idioma", label_theme:"Tema", theme_book:"Libro", theme_mono:"Blanco y negro", theme_night:"Noche", theme_ocean:"Océano", theme_graphite:"Grafito", unavailable:"No disponible", settings:"Ajustes" },
+  pt: { search_placeholder:"Pesquisar por título ou autor", search_hint:"Digite pelo menos 3 letras", external:"Pesquisa externa", deep:"Pesquisa profunda", loading:"Carregando…", error:"Algo deu errado. Tente novamente.", retry:"Tentar novamente", no_results:"Nenhum livro encontrado", results_count:"{n} resultados", results_more:"Mais de {n} resultados", limit_title:"Limite diário atingido", limit_text:"Suas pesquisas gratuitas de hoje acabaram. Assine para acesso ilimitado.", limit_used:"Hoje {n}/{max}", subscribe:"Ativar assinatura", close:"Fechar", sending_book:"Enviando o livro para o seu chat…", download:"Abrir livro", summary:"Resumo", author:"Autor", format:"Formato", genre:"Gênero", language:"Idioma", back:"Voltar", stat_internal:"Livros em nossa biblioteca", stat_external:"Fontes externas", topics_empty:"Ainda não há temas", label_language:"Idioma", label_theme:"Tema", theme_book:"Livro", theme_mono:"Preto e branco", theme_night:"Noite", theme_ocean:"Oceano", theme_graphite:"Grafite", unavailable:"Indisponível", settings:"Configurações" },
+  fr: { search_placeholder:"Rechercher par titre ou auteur", search_hint:"Saisissez au moins 3 lettres", external:"Recherche externe", deep:"Recherche approfondie", loading:"Chargement…", error:"Une erreur est survenue. Veuillez réessayer.", retry:"Réessayer", no_results:"Aucun livre trouvé", results_count:"{n} résultats", results_more:"Plus de {n} résultats", limit_title:"Limite quotidienne atteinte", limit_text:"Vos recherches gratuites du jour sont épuisées. Abonnez-vous pour un accès illimité.", limit_used:"Aujourd'hui {n}/{max}", subscribe:"Activer l'abonnement", close:"Fermer", sending_book:"Envoi du livre dans votre discussion…", download:"Ouvrir le livre", summary:"Résumé", author:"Auteur", format:"Format", genre:"Genre", language:"Langue", back:"Retour", stat_internal:"Livres dans notre bibliothèque", stat_external:"Sources externes", topics_empty:"Aucun thème pour le moment", label_language:"Langue", label_theme:"Thème", theme_book:"Livre", theme_mono:"Noir et blanc", theme_night:"Nuit", theme_ocean:"Océan", theme_graphite:"Graphite", unavailable:"Indisponible", settings:"Réglages" },
+  de: { search_placeholder:"Nach Titel oder Autor suchen", search_hint:"Mindestens 3 Buchstaben eingeben", external:"Externe Suche", deep:"Tiefensuche", loading:"Wird geladen…", error:"Etwas ist schiefgelaufen. Bitte erneut versuchen.", retry:"Erneut versuchen", no_results:"Keine Bücher gefunden", results_count:"{n} Ergebnisse", results_more:"Mehr als {n} Ergebnisse", limit_title:"Tageslimit erreicht", limit_text:"Deine kostenlosen Suchen für heute sind aufgebraucht. Abonniere für unbegrenzten Zugriff.", limit_used:"Heute {n}/{max}", subscribe:"Abo aktivieren", close:"Schließen", sending_book:"Buch wird an deinen Chat gesendet…", download:"Buch öffnen", summary:"Zusammenfassung", author:"Autor", format:"Format", genre:"Genre", language:"Sprache", back:"Zurück", stat_internal:"Bücher in unserer Bibliothek", stat_external:"Externe Quellen", topics_empty:"Noch keine Themen", label_language:"Sprache", label_theme:"Design", theme_book:"Buch", theme_mono:"Schwarz-weiß", theme_night:"Nacht", theme_ocean:"Ozean", theme_graphite:"Graphit", unavailable:"Nicht verfügbar", settings:"Einstellungen" },
+  ja: { search_placeholder:"タイトルまたは著者で検索", search_hint:"3文字以上入力してください", external:"外部検索", deep:"ディープ検索", loading:"読み込み中…", error:"問題が発生しました。もう一度お試しください。", retry:"再試行", no_results:"書籍が見つかりません", results_count:"{n} 件", results_more:"{n}件以上", limit_title:"本日の上限に達しました", limit_text:"本日の無料検索は終了しました。サブスクリプションで無制限にご利用いただけます。", limit_used:"本日 {n}/{max}", subscribe:"サブスクリプションを有効化", close:"閉じる", sending_book:"書籍をチャットに送信しています…", download:"書籍を開く", summary:"概要", author:"著者", format:"形式", genre:"ジャンル", language:"言語", back:"戻る", stat_internal:"ライブラリの書籍", stat_external:"外部ソース", topics_empty:"まだトピックがありません", label_language:"言語", label_theme:"テーマ", theme_book:"書籍", theme_mono:"白黒", theme_night:"ナイト", theme_ocean:"オーシャン", theme_graphite:"グラファイト", unavailable:"利用できません", settings:"設定" },
+  ml: { search_placeholder:"ശീർഷകമോ എഴുത്തുകാരനോ നൽകി തിരയുക", search_hint:"കുറഞ്ഞത് 3 അക്ഷരങ്ങൾ ടൈപ്പ് ചെയ്യുക", external:"ബാഹ്യ തിരയൽ", deep:"ആഴത്തിലുള്ള തിരയൽ", loading:"ലോഡ് ചെയ്യുന്നു…", error:"എന്തോ തകരാറുണ്ടായി. വീണ്ടും ശ്രമിക്കുക.", retry:"വീണ്ടും ശ്രമിക്കുക", no_results:"പുസ്തകങ്ങളൊന്നും കണ്ടെത്തിയില്ല", results_count:"{n} ഫലങ്ങൾ", results_more:"{n}+ ഫലങ്ങൾ", limit_title:"ഇന്നത്തെ പരിധി കഴിഞ്ഞു", limit_text:"ഇന്നത്തെ സൗജന്യ തിരയലുകൾ തീർന്നു. പരിധിയില്ലാത്ത ഉപയോഗത്തിന് സബ്സ്ക്രൈബ് ചെയ്യുക.", limit_used:"ഇന്ന് {n}/{max}", subscribe:"സബ്സ്ക്രിപ്ഷൻ സജീവമാക്കുക", close:"അടയ്ക്കുക", sending_book:"പുസ്തകം നിങ്ങളുടെ ചാറ്റിലേക്ക് അയയ്ക്കുന്നു…", download:"പുസ്തകം തുറക്കുക", summary:"സംഗ്രഹം", author:"എഴുത്തുകാരൻ", format:"ഫോർമാറ്റ്", genre:"വിഭാഗം", language:"ഭാഷ", back:"തിരികെ", stat_internal:"ഞങ്ങളുടെ ലൈബ്രറിയിലെ പുസ്തകങ്ങൾ", stat_external:"ബാഹ്യ ഉറവിടങ്ങൾ", topics_empty:"വിഷയങ്ങൾ ഇതുവരെയില്ല", label_language:"ഭാഷ", label_theme:"തീം", theme_book:"പുസ്തകം", theme_mono:"കറുപ്പും വെളുപ്പും", theme_night:"രാത്രി", theme_ocean:"സമുദ്രം", theme_graphite:"ഗ്രാഫൈറ്റ്", unavailable:"ലഭ്യമല്ല", settings:"ക്രമീകരണങ്ങൾ" },
+  he: { search_placeholder:"חיפוש לפי כותרת או מחבר", search_hint:"הקלידו לפחות 3 אותיות", external:"חיפוש חיצוני", deep:"חיפוש מעמיק", loading:"טוען…", error:"משהו השתבש. נסו שוב.", retry:"נסו שוב", no_results:"לא נמצאו ספרים", results_count:"{n} תוצאות", results_more:"יותר מ-{n} תוצאות", limit_title:"הגעתם למגבלה היומית", limit_text:"החיפושים החינמיים להיום נגמרו. הירשמו לגישה בלתי מוגבלת.", limit_used:"היום {n}/{max}", subscribe:"הפעלת מנוי", close:"סגירה", sending_book:"שולחים את הספר לצ׳אט שלכם…", download:"פתיחת הספר", summary:"תקציר", author:"מחבר", format:"פורמט", genre:"ז׳אנר", language:"שפה", back:"חזרה", stat_internal:"ספרים בספרייה שלנו", stat_external:"מקורות חיצוניים", topics_empty:"עדיין אין נושאים", label_language:"שפה", label_theme:"ערכת נושא", theme_book:"ספר", theme_mono:"שחור ולבן", theme_night:"לילה", theme_ocean:"אוקיינוס", theme_graphite:"גרפיט", unavailable:"לא זמין", settings:"הגדרות" }
 };
-
-// کلیدهای تکمیلی رابط کاربری
-(function () {
-  const EXTRA = {
-    en: { label_language: "Language", label_theme: "Theme", results_more: "{n}+ results", results_count: "{n} results",
-          unavailable: "This feature is not available yet.", search_hint: "Type at least 3 letters to search",
-          stat_internal: "Books in our library", stat_external: "External sources",
-          limit_title: "Daily limit reached", limit_text: "You have used today's free searches. Subscribe to keep searching.",
-          subscribe: "Activate subscription" },
-    fa: { label_language: "زبان", label_theme: "تم", results_more: "بیش از {n} نتیجه", results_count: "{n} نتیجه",
-          unavailable: "این بخش هنوز فعال نشده است.", search_hint: "حداقل ۳ حرف را برای جستجو تایپ کنید",
-          stat_internal: "کتاب‌های داخلی", stat_external: "منابع خارجی",
-          limit_title: "سقف جستجوی امروز", limit_text: "جستجوهای رایگان امروز شما تمام شد. برای ادامه اشتراک تهیه کنید.",
-          subscribe: "فعال‌سازی اشتراک" },
-    ar: { label_language: "اللغة", label_theme: "المظهر", results_more: "أكثر من {n} نتيجة", results_count: "{n} نتيجة",
-          unavailable: "هذه الميزة غير متاحة بعد.", search_hint: "اكتب 3 أحرف على الأقل للبحث",
-          stat_internal: "كتب مكتبتنا", stat_external: "مصادر خارجية",
-          limit_title: "تم بلوغ الحد اليومي", limit_text: "استخدمت عمليات البحث المجانية لهذا اليوم. اشترك لمتابعة البحث.",
-          subscribe: "تفعيل الاشتراك" },
-    he: { label_language: "שפה", label_theme: "ערכת נושא", results_more: "יותר מ-{n} תוצאות", results_count: "{n} תוצאות",
-          unavailable: "אפשרות זו עדיין לא זמינה.", search_hint: "הקלידו לפחות 3 אותיות לחיפוש",
-          stat_internal: "ספרים בספרייה שלנו", stat_external: "מקורות חיצוניים",
-          limit_title: "הגעתם למגבלה היומית", limit_text: "סיימתם את החיפושים החינמיים להיום. הירשמו כדי להמשיך.",
-          subscribe: "הפעלת מנוי" },
-    ml: { label_language: "ഭാഷ", label_theme: "തീം", results_more: "{n}+ ഫലങ്ങൾ", results_count: "{n} ഫലങ്ങൾ",
-          unavailable: "ഈ സവിശേഷത ഇതുവരെ ലഭ്യമല്ല.", search_hint: "തിരയാൻ കുറഞ്ഞത് 3 അക്ഷരങ്ങൾ ടൈപ്പ് ചെയ്യുക",
-          stat_internal: "ഞങ്ങളുടെ ലൈബ്രറിയിലെ പുസ്തകങ്ങൾ", stat_external: "ബാഹ്യ ഉറവിടങ്ങൾ",
-          limit_title: "പ്രതിദിന പരിധി എത്തി", limit_text: "ഇന്നത്തെ സൗജന്യ തിരയലുകൾ തീർന്നു. തുടരാൻ സബ്സ്ക്രൈബ് ചെയ്യുക.",
-          subscribe: "സബ്സ്ക്രിപ്ഷൻ സജീവമാക്കുക" }
-  };
-  for (const l of Object.keys(EXTRA)) I18N[l] = Object.assign({}, I18N[l], EXTRA[l]);
-})();
+window.I18N.prs = window.I18N.fa;
