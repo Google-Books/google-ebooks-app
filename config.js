@@ -1,8 +1,8 @@
 // تنظیمات برنامه. apiBase را به آدرس HTTPS سرور خودتان تغییر دهید.
 window.APP_CONFIG = {
-  apiBase: "https://de1.bot-hosting.cloud:25662",
-  botUsername: "YOUR_BOT_USERNAME",
-  subscribeLink: "https://t.me/YOUR_BOT_USERNAME?start=subscribe",
+  apiBase: "https://odd-wind-190d.hkymy9323.workers.dev/",
+  botUsername: "@Google_ebooksbot",
+  subscribeLink: "https://t.me/google_ebooksbot?start=subscribe",
   defaultLang: "en",
   pageSize: 20,
   minQueryChars: 3,

@@ -16,7 +16,10 @@
   <canvas id="bg" aria-hidden="true"></canvas>
 
   <header class="topbar">
-    <button id="gear" class="gear" type="button" aria-label="Settings">⚙</button>
+    <div class="tb-head"><div class="brand">Google eBooks</div>
+      <button id="gear" class="gear" type="button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button></div>
     <div class="stats">
       <div class="stat"><span id="lbl-internal" class="stat-label"></span><b id="count-internal">—</b></div>
       <div class="stat"><span id="lbl-external" class="stat-label"></span><b id="count-external">72M+</b></div>
@@ -43,8 +46,11 @@
   <div id="settings" class="modal" hidden>
     <div class="sheet settings-sheet" role="dialog" aria-modal="true">
       <div class="grab" aria-hidden="true"></div>
-      <div class="settings-row"><span id="lbl-lang" class="field-label"></span><select id="lang"></select></div>
-      <div class="settings-row"><span id="lbl-theme" class="field-label"></span><select id="theme"></select></div>
+      <h3 id="settings-title" class="sheet-title"></h3>
+      <section class="sec"><div class="sec-title" id="lbl-lang"></div><div class="grid lang-grid" id="lang-grid"></div></section>
+      <section class="sec"><div class="sec-title" id="lbl-theme"></div><div class="grid theme-grid" id="theme-grid"></div></section>
+      <select id="lang" hidden></select>
+      <select id="theme" hidden></select>
       <button id="settings-close" class="ghost-btn" type="button">✕</button>
     </div>
   </div>
@@ -63,5 +69,6 @@
   <script src="api.js"></script>
   <script src="ads.js"></script>
   <script src="app.js"></script>
+  <script src="picker.js"></script>
 </body>
 </html>
