@@ -1,9 +1,21 @@
-// تنظیمات برنامه. آدرس API بعد از ساخت Edge Function در Supabase جایگزین می‌شود.
+// تنظیمات برنامه. apiBase را به آدرس HTTPS سرور خودتان تغییر دهید.
 window.APP_CONFIG = {
-  apiBase: "https://de1.bot-hosting.cloud:25662",
+  apiBase: "https://YOUR-SERVER-HOST:25662",
+  botUsername: "YOUR_BOT_USERNAME",
+  subscribeLink: "https://t.me/YOUR_BOT_USERNAME?start=subscribe",
   defaultLang: "en",
   pageSize: 20,
+  minQueryChars: 3,
+  debounceMs: 250,
+  topicBooks: 7,
   dailyInternalSearchLimit: 5,
-  minQueryChars: 2,
-  debounceMs: 250
+  dailyExternalSearchLimit: 1,
+  summaryMaxWords: 150,
+  bannerKeys: {
+    small: "e5c950c426a816f1e98db129cbe89048",  // 320x50
+    medium: "0cdee48861ebf77b196539c326e19c60", // 468x60
+    large: "975dc6229b1f3a0d9230a48d53928928",  // 728x90
+    square: "0327fb577626842b640c032cf6681577"  // 300x250
+  },
+  nativeKey: "f1bb727e94a578aa9ecbbe7cdbd9d85a"
 };

@@ -1,17 +1,65 @@
-// متن‌ها. زبان اصلی انگلیسی است؛ فاز سه بقیه‌ی زبان‌ها را کامل می‌کند.
+window.RTL_LANGS = ["fa", "ar", "he"];
+window.LANGS = [
+  { code: "en", name: "English" },
+  { code: "fa", name: "فارسی" },
+  { code: "ar", name: "العربية" },
+  { code: "he", name: "עברית" },
+  { code: "ml", name: "മലയാളം" }
+];
 window.I18N = {
-  en: { search_placeholder:"Search by title or author", results:"{n} results", no_results:"No results found",
-        external:"External search", deep:"Deep search", download:"Download", author:"Author", format:"Format",
-        genre:"Genre", language:"Language", summary:"Summary", internal_books:"Internal books",
-        external_books:"External books", loading:"Loading…", limit_title:"Daily limit reached",
-        limit_text:"You have used your 5 free searches for today. Activate a subscription for unlimited searches.",
-        activate:"Activate subscription", open_in_bot:"Open in bot" },
-  fa: { search_placeholder:"جستجو بر اساس عنوان یا نویسنده", results:"{n} نتیجه", no_results:"نتیجه‌ای پیدا نشد",
-        external:"جستجوی خارجی", deep:"جستجوی عمیق", download:"دانلود", author:"نویسنده", format:"فرمت",
-        genre:"ژانر", language:"زبان", summary:"خلاصه", internal_books:"کتاب‌های داخلی",
-        external_books:"کتاب‌های خارجی", loading:"در حال بارگذاری…", limit_title:"سقف جستجوی امروز پر شد",
-        limit_text:"۵ جستجوی رایگان امروز شما تمام شد. برای جستجوی نامحدود اشتراک فعال کنید.",
-        activate:"فعال کردن اشتراک", open_in_bot:"باز کردن در ربات" }
+  en: {
+    search_placeholder: "Search by title or author", external: "External search", deep: "Deep search",
+    loading: "Loading…", error: "Something went wrong. Please try again.", retry: "Try again",
+    no_results: "No books found in our library.", results_count: "{n} results",
+    limit_title: "Search limit reached", limit_text: "You've used today's searches. Subscribe to keep searching.",
+    limit_used: "You've used today's 5 searches. Subscribe to keep going.", subscribe: "Activate subscription",
+    close: "Close", sending_book: "Sending your book…", download: "Download book", summary: "Summary",
+    author: "Author", format: "Format", genre: "Genre", language: "Language", back: "Back",
+    stat_internal: "library books", stat_external: "external sources", topics_empty: "No topics yet.",
+    theme_book: "Book", theme_mono: "Black & White", theme_night: "Night", theme_ocean: "Ocean", theme_graphite: "Graphite"
+  },
+  fa: {
+    search_placeholder: "جستجوی کتاب با عنوان یا نویسنده", external: "جستجوی خارجی", deep: "جستجوی عمیق",
+    loading: "در حال بارگذاری…", error: "مشکلی پیش آمد. لطفاً دوباره تلاش کنید.", retry: "تلاش دوباره",
+    no_results: "کتابی در منابع داخلی پیدا نشد.", results_count: "{n} نتیجه",
+    limit_title: "محدودیت جستجو", limit_text: "جستجوهای امروز شما تمام شده است. برای ادامه اشتراک تهیه کنید.",
+    limit_used: "۵ جستجوی امروز شما تمام شد. برای ادامه اشتراک تهیه کنید.", subscribe: "فعال‌سازی اشتراک",
+    close: "بستن", sending_book: "در حال فرستادن کتاب…", download: "دانلود کتاب", summary: "خلاصه",
+    author: "نویسنده", format: "فرمت", genre: "ژانر", language: "زبان", back: "بازگشت",
+    stat_internal: "کتاب داخلی", stat_external: "منبع خارجی", topics_empty: "هنوز موضوعی وجود ندارد.",
+    theme_book: "کتابی", theme_mono: "سیاه و سفید", theme_night: "شب", theme_ocean: "اقیانوس", theme_graphite: "گرافیت"
+  },
+  ar: {
+    search_placeholder: "ابحث عن كتاب بالعنوان أو المؤلف", external: "بحث خارجي", deep: "بحث عميق",
+    loading: "جارٍ التحميل…", error: "حدث خطأ. حاول مرة أخرى.", retry: "إعادة المحاولة",
+    no_results: "لم يتم العثور على كتب في مكتبتنا.", results_count: "{n} نتيجة",
+    limit_title: "تم بلوغ حد البحث", limit_text: "استنفدت عمليات البحث لهذا اليوم. اشترك لمتابعة البحث.",
+    limit_used: "استنفدت بحوث اليوم الخمسة. اشترك للمتابعة.", subscribe: "تفعيل الاشتراك",
+    close: "إغلاق", sending_book: "جارٍ إرسال الكتاب…", download: "تحميل الكتاب", summary: "الملخص",
+    author: "المؤلف", format: "الصيغة", genre: "النوع", language: "اللغة", back: "رجوع",
+    stat_internal: "كتب داخلية", stat_external: "مصادر خارجية", topics_empty: "لا توجد موضوعات بعد.",
+    theme_book: "كتابي", theme_mono: "أبيض وأسود", theme_night: "ليلي", theme_ocean: "محيط", theme_graphite: "جرافيت"
+  },
+  he: {
+    search_placeholder: "חיפוש לפי כותרת או מחבר", external: "חיפוש חיצוני", deep: "חיפוש מעמיק",
+    loading: "טוען…", error: "משהו השתבש. נסו שוב.", retry: "נסו שוב",
+    no_results: "לא נמצאו ספרים בספרייה שלנו.", results_count: "{n} תוצאות",
+    limit_title: "הגעתם למגבלת החיפוש", limit_text: "סיימתם את חיפושי היום. הירשמו כדי להמשיך.",
+    limit_used: "סיימתם את 5 החיפושים של היום. הירשמו להמשך.", subscribe: "הפעלת מנוי",
+    close: "סגירה", sending_book: "שולח את הספר…", download: "הורדת ספר", summary: "תקציר",
+    author: "מחבר", format: "פורמט", genre: "ז'אנר", language: "שפה", back: "חזרה",
+    stat_internal: "ספרים פנימיים", stat_external: "מקורות חיצוניים", topics_empty: "אין עדיין נושאים.",
+    theme_book: "ספרי", theme_mono: "שחור ולבן", theme_night: "לילה", theme_ocean: "אוקיינוס", theme_graphite: "גרפיט"
+  },
+  ml: {
+    search_placeholder: "തലക്കെട്ടോ എഴുത്തുകാരനോ വഴി തിരയുക", external: "ബാഹ്യ തിരയൽ", deep: "ആഴത്തിലുള്ള തിരയൽ",
+    loading: "ലോഡ് ചെയ്യുന്നു…", error: "എന്തോ പിശക് സംഭവിച്ചു. വീണ്ടും ശ്രമിക്കുക.", retry: "വീണ്ടും ശ്രമിക്കുക",
+    no_results: "ഞങ്ങളുടെ ലൈബ്രറിയിൽ പുസ്തകങ്ങളൊന്നും കണ്ടെത്തിയില്ല.", results_count: "{n} ഫലങ്ങൾ",
+    limit_title: "തിരയൽ പരിധി എത്തി", limit_text: "ഇന്നത്തെ തിരയലുകൾ തീർന്നു. തുടരാൻ സബ്സ്ക്രിപ്ഷൻ എടുക്കുക.",
+    limit_used: "ഇന്നത്തെ 5 തിരയലുകൾ തീർന്നു. തുടരാൻ സബ്സ്ക്രൈബ് ചെയ്യുക.", subscribe: "സബ്സ്ക്രിപ്ഷൻ സജീവമാക്കുക",
+    close: "അടയ്ക്കുക", sending_book: "പുസ്തകം അയയ്ക്കുന്നു…", download: "പുസ്തകം ഡൗൺലോഡ് ചെയ്യുക", summary: "സംഗ്രഹം",
+    author: "എഴുത്തുകാരൻ", format: "ഫോർമാറ്റ്", genre: "വിഭാഗം", language: "ഭാഷ", back: "തിരികെ",
+    stat_internal: "ആന്തരിക പുസ്തകങ്ങൾ", stat_external: "ബാഹ്യ ഉറവിടങ്ങൾ", topics_empty: "വിഷയങ്ങളൊന്നുമില്ല.",
+    theme_book: "പുസ്തകം", theme_mono: "കറുപ്പും വെളുപ്പും", theme_night: "രാത്രി", theme_ocean: "സമുദ്രം", theme_graphite: "ഗ്രാഫൈറ്റ്"
+  }
 };
-// زبان‌های راست‌به‌چپ
-window.RTL_LANGS = ["fa", "prs", "ps", "ur", "ar", "he"];

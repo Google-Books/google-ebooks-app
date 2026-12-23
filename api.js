@@ -1,4 +1,4 @@
-// لایه‌ی ارتباط با سرور: مسیرها زیر /api هستند و هر درخواست initData تلگرام را می‌فرستد.
+// لایه‌ی ارتباط با سرور. هر درخواست initData تلگرام را هم می‌فرستد.
 window.api = (function () {
   async function call(path, params) {
     const url = new URL(APP_CONFIG.apiBase + "/api" + path);
@@ -10,7 +10,8 @@ window.api = (function () {
     return body;
   }
   return {
-    search: (q, lang, offset) => call("/search", { q, lang, offset, limit: APP_CONFIG.pageSize }),
+    search: (q, lang, offset, limit) => call("/search", { q, lang, offset, limit }),
+    external: (q, lang, mode) => call("/external-search", { q, lang, mode }),
     counts: () => call("/counts"),
     topics: () => call("/topics"),
     details: (id, lang) => call("/details", { id, lang }),
