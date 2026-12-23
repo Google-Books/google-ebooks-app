@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Google eBooks</title>
+  <link rel="stylesheet" href="app.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body data-theme="book">
+  <header class="topbar" id="topbar">
+    <div class="counters">
+      <span id="count-internal">—</span>
+      <span id="count-external">72M+</span>
+    </div>
+    <div class="searchbar">
+      <input id="q" type="search" autocomplete="off" placeholder="Search by title or author">
+    </div>
+    <div class="row-controls">
+      <select id="lang" aria-label="Language"></select>
+      <select id="theme" aria-label="Theme"></select>
+    </div>
+    <div class="search-actions" id="search-actions" hidden>
+      <button id="btn-external" class="action-btn">External search</button>
+      <button id="btn-deep" class="action-btn">Deep search</button>
+    </div>
+  </header>
+
+  <main id="view"></main>
+
+  <div id="banner-slot" class="banner-slot" aria-hidden="true"></div>
+
+  <script src="config.js"></script>
+  <script src="i18n.js"></script>
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
