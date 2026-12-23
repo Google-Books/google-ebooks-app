@@ -63,3 +63,35 @@ window.I18N = {
     theme_book: "പുസ്തകം", theme_mono: "കറുപ്പും വെളുപ്പും", theme_night: "രാത്രി", theme_ocean: "സമുദ്രം", theme_graphite: "ഗ്രാഫൈറ്റ്"
   }
 };
+
+// کلیدهای تکمیلی رابط کاربری
+(function () {
+  const EXTRA = {
+    en: { label_language: "Language", label_theme: "Theme", results_more: "{n}+ results", results_count: "{n} results",
+          unavailable: "This feature is not available yet.", search_hint: "Type at least 3 letters to search",
+          stat_internal: "Books in our library", stat_external: "External sources",
+          limit_title: "Daily limit reached", limit_text: "You have used today's free searches. Subscribe to keep searching.",
+          subscribe: "Activate subscription" },
+    fa: { label_language: "زبان", label_theme: "تم", results_more: "بیش از {n} نتیجه", results_count: "{n} نتیجه",
+          unavailable: "این بخش هنوز فعال نشده است.", search_hint: "حداقل ۳ حرف را برای جستجو تایپ کنید",
+          stat_internal: "کتاب‌های داخلی", stat_external: "منابع خارجی",
+          limit_title: "سقف جستجوی امروز", limit_text: "جستجوهای رایگان امروز شما تمام شد. برای ادامه اشتراک تهیه کنید.",
+          subscribe: "فعال‌سازی اشتراک" },
+    ar: { label_language: "اللغة", label_theme: "المظهر", results_more: "أكثر من {n} نتيجة", results_count: "{n} نتيجة",
+          unavailable: "هذه الميزة غير متاحة بعد.", search_hint: "اكتب 3 أحرف على الأقل للبحث",
+          stat_internal: "كتب مكتبتنا", stat_external: "مصادر خارجية",
+          limit_title: "تم بلوغ الحد اليومي", limit_text: "استخدمت عمليات البحث المجانية لهذا اليوم. اشترك لمتابعة البحث.",
+          subscribe: "تفعيل الاشتراك" },
+    he: { label_language: "שפה", label_theme: "ערכת נושא", results_more: "יותר מ-{n} תוצאות", results_count: "{n} תוצאות",
+          unavailable: "אפשרות זו עדיין לא זמינה.", search_hint: "הקלידו לפחות 3 אותיות לחיפוש",
+          stat_internal: "ספרים בספרייה שלנו", stat_external: "מקורות חיצוניים",
+          limit_title: "הגעתם למגבלה היומית", limit_text: "סיימתם את החיפושים החינמיים להיום. הירשמו כדי להמשיך.",
+          subscribe: "הפעלת מנוי" },
+    ml: { label_language: "ഭാഷ", label_theme: "തീം", results_more: "{n}+ ഫലങ്ങൾ", results_count: "{n} ഫലങ്ങൾ",
+          unavailable: "ഈ സവിശേഷത ഇതുവരെ ലഭ്യമല്ല.", search_hint: "തിരയാൻ കുറഞ്ഞത് 3 അക്ഷരങ്ങൾ ടൈപ്പ് ചെയ്യുക",
+          stat_internal: "ഞങ്ങളുടെ ലൈബ്രറിയിലെ പുസ്തകങ്ങൾ", stat_external: "ബാഹ്യ ഉറവിടങ്ങൾ",
+          limit_title: "പ്രതിദിന പരിധി എത്തി", limit_text: "ഇന്നത്തെ സൗജന്യ തിരയലുകൾ തീർന്നു. തുടരാൻ സബ്സ്ക്രൈബ് ചെയ്യുക.",
+          subscribe: "സബ്സ്ക്രിപ്ഷൻ സജീവമാക്കുക" }
+  };
+  for (const l of Object.keys(EXTRA)) I18N[l] = Object.assign({}, I18N[l], EXTRA[l]);
+})();

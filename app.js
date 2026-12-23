@@ -5,23 +5,21 @@
 
   const THEMES = ["book", "mono", "night", "ocean", "graphite"];
   const PH = ["📘", "📗", "📙", "📕", "📖"];
+  const COUNT_POLL_MS = 60000;
 
   const LS = {
     get(k, d) { try { return localStorage.getItem(k) ?? d; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
   };
-  const today = () => new Date().toISOString().slice(0, 10);
-  const used = (kind) => Number(LS.get(kind + ":" + today(), 0));
-  const bump = (kind) => LS.set(kind + ":" + today(), used(kind) + 1);
 
   const S = {
     lang: LS.get("lang", APP_CONFIG.defaultLang),
     theme: LS.get("theme", "book"),
-    q: "", session: false, mode: "home",
-    offset: 0, total: 0, shown: 0, busy: false, end: false, run: 0,
+    q: "", mode: "home",
+    offset: 0, done: false, shown: 0, busy: false, run: 0,
     topics: null, snap: null, retry: null,
   };
-  const view = $("#view"), input = $("#q"), clearBtn = $("#clear"), actions = $("#actions");
+  const view = $("#view"), input = $("#q"), clearBtn = $("#clear"), actions = $("#actions"), hint = $("#hint");
 
   const t = (k, v) => {
     let s = (I18N[S.lang] || I18N.en)[k] ?? I18N.en[k] ?? k;
@@ -63,14 +61,18 @@
     $("#m-close").textContent = t("close");
     $("#modal").hidden = false;
   }
+  function limitCard() {
+    stopObserver(); actions.hidden = true;
+    view.innerHTML = `<div class="empty"><div class="big">⏳</div><p>${t("limit_text")}</p>
+      <button class="big-btn" data-sub type="button">${t("subscribe")}</button></div>`;
+  }
   function showError(retry) {
-    S.retry = retry;
-    stopObserver();
+    S.retry = retry; stopObserver(); actions.hidden = true;
     view.innerHTML = `<div class="empty"><div class="big">📡</div><p>${t("error")}</p>
       <button class="big-btn" data-retry type="button">${t("retry")}</button></div>`;
   }
 
-  /* ---------- ad slots (lazy mounted when visible) ---------- */
+  /* ---------- ad slots: mounted when they scroll into view ---------- */
   const slotIO = "IntersectionObserver" in window
     ? new IntersectionObserver((es) => es.forEach((e) => {
         if (e.isIntersecting) { slotIO.unobserve(e.target); mountSlot(e.target); }
@@ -86,13 +88,12 @@
     root.querySelectorAll(".ad-slot:not([data-mounted])").forEach((el) => (slotIO ? slotIO.observe(el) : mountSlot(el)));
   }
   const adSlot = (kind = "auto") => { const d = document.createElement("div"); d.className = "ad-slot"; d.dataset.kind = kind; return d; };
-
   function mountFloat() {
     const el = $("#float-ad"); el.hidden = false;
     if (!el.dataset.mounted) { el.dataset.mounted = "1"; ads.mountBanner(el, ads.bySize()); }
   }
 
-  /* ---------- live counters ---------- */
+  /* ---------- counters: same source as the bot (books_stats, cached) ---------- */
   function loadCounts() {
     api.counts().then((d) => {
       if (d.internal != null) $("#count-internal").textContent = num(d.internal);
@@ -100,7 +101,7 @@
     }).catch(() => {});
   }
 
-  /* ---------- home (topics) ---------- */
+  /* ---------- home: topics ---------- */
   async function showHome() {
     stopObserver(); S.mode = "home"; actions.hidden = true; $("#float-ad").hidden = true;
     if (!S.topics) {
@@ -123,45 +124,39 @@
     clearBtn.hidden = !raw;
     clearTimeout(onInput.t);
     onInput.t = setTimeout(() => {
-      if (!q) { S.session = false; S.q = ""; return showHome(); }
-      if ([...q].length < APP_CONFIG.minQueryChars || q === S.q) return;
+      if (!q) { hint.hidden = true; S.q = ""; return showHome(); }
+      if ([...q].length < APP_CONFIG.minQueryChars) { hint.textContent = t("search_hint"); hint.hidden = false; return; }
+      hint.hidden = true;
+      if (q === S.q) return;
       runSearch(q);
     }, APP_CONFIG.debounceMs);
   }
 
-  async function runSearch(q) {
-    if (!S.session) {
-      if (used("internal") >= APP_CONFIG.dailyInternalSearchLimit) return showLimit();
-      bump("internal"); S.session = true;
-    }
-    S.q = q; S.mode = "internal"; S.run++;
-    startResults();
-    await loadMore(S.run);
-  }
-
-  function startResults() {
-    S.offset = 0; S.total = 0; S.shown = 0; S.end = false;
-    actions.hidden = false; $("#float-ad").hidden = true;
-    const note = used("internal") >= APP_CONFIG.dailyInternalSearchLimit ? `<div class="notice">${t("limit_used")}</div>` : "";
-    view.innerHTML = `${note}<div class="rhead" id="rhead"></div><div id="rlist"></div><div id="end"></div><div id="sentinel" style="height:1px"></div>`;
+  function runSearch(q) {
+    S.q = q; S.mode = "search"; S.run++;
+    S.offset = 0; S.done = false; S.shown = 0;
+    actions.hidden = true; $("#float-ad").hidden = true;
+    view.innerHTML = `<div class="rhead" id="rhead"></div><div id="rlist"></div><div id="end"></div><div id="sentinel" style="height:1px"></div>`;
     observeSentinel();
+    loadMore(S.run);
   }
 
   async function loadMore(run) {
-    if (S.busy || S.end) return;
+    if (S.busy || S.done) return;
     S.busy = true;
     try {
       const d = await api.search(S.q, S.lang, S.offset, APP_CONFIG.pageSize);
       if (run !== S.run) return;
       const items = d.items || [];
-      S.total = d.total ?? S.total;
-      S.offset += items.length;
-      S.end = items.length === 0 || S.offset >= S.total;
+      S.done = d.next_offset == null;
+      S.offset = d.next_offset ?? S.offset;
       appendRows(items);
       updateHead();
-      if (S.end) renderEnd();
+      if (S.done) renderEnd();
     } catch (e) {
-      if (run === S.run) showError(() => { S.end = false; loadMore(run); });
+      if (run !== S.run) return;
+      if (e.status === 429 || e.body?.error === "daily_limit") return limitCard();
+      showError(() => { S.done = false; loadMore(run); });
     } finally { S.busy = false; }
   }
 
@@ -181,13 +176,18 @@
     mountSlots(list);
   }
 
-  function updateHead() { const h = $("#rhead"); if (h) h.textContent = t("results_count", { n: num(S.total) }); }
+  function updateHead() {
+    const h = $("#rhead"); if (!h) return;
+    h.textContent = S.done ? t("results_count", { n: num(S.shown) }) : t("results_more", { n: num(S.shown) });
+  }
 
   function renderEnd() {
     const end = $("#end"); if (!end) return;
-    if (S.total === 0) return renderNotFound();
-    if (S.total > 13) end.innerHTML = `<div class="ad-slot" data-kind="native"></div>`;
-    else if (S.total >= 10) end.innerHTML = `<div class="ad-slot" data-kind="square"></div>`;
+    stopObserver();
+    if (S.shown === 0) return renderNotFound();
+    actions.hidden = false;
+    if (S.shown > 13) end.innerHTML = `<div class="ad-slot" data-kind="native"></div>`;
+    else if (S.shown >= 10) end.innerHTML = `<div class="ad-slot" data-kind="square"></div>`;
     mountSlots(end);
   }
 
@@ -201,53 +201,61 @@
   }
 
   async function runExternal(mode) {
-    if (used("external") >= APP_CONFIG.dailyExternalSearchLimit) return showLimit();
-    bump("external");
-    S.mode = "external"; S.run++; stopObserver(); S.shown = 0; S.total = 0;
-    actions.hidden = false;
+    S.mode = "external"; S.run++; stopObserver(); S.shown = 0; S.done = true;
     view.innerHTML = `<div class="skel-wrap">${'<div class="skel"></div>'.repeat(3)}</div>`;
     try {
       const d = await api.external(S.q, S.lang, mode);
       const items = d.items || [];
-      S.total = d.total ?? items.length; S.end = true;
       view.innerHTML = `<div class="rhead" id="rhead"></div><div id="rlist"></div><div id="end"></div>`;
       appendRows(items); updateHead(); renderEnd();
-    } catch (e) { showError(() => runExternal(mode)); }
+      if (!items.length) renderNotFound();
+    } catch (e) {
+      if (e.status === 429 || e.body?.error === "daily_limit") return limitCard();
+      if (e.status === 404) { toast(t("unavailable")); return renderNotFound(); }
+      showError(() => runExternal(mode));
+    }
   }
 
-  /* ---------- detail ---------- */
+  /* ---------- details ---------- */
   function clampWords(text, n) {
     const w = String(text).trim().split(/\s+/);
     return w.length > n ? w.slice(0, n).join(" ") + "…" : w.join(" ");
   }
-  function detailHtml(b) {
-    const facts = [["author", b.author], ["format", b.format], ["genre", b.genre], ["language", b.language]]
+  function detailHtml(b, card) {
+    const meta = { ...card, ...b };
+    const facts = [["author", meta.author], ["format", meta.format], ["genre", meta.genre], ["language", meta.language]]
       .filter(([, v]) => v).map(([k, v]) => `<dt>${t(k)}</dt><dd>${esc(v)}</dd>`).join("");
+    const hl = Array.isArray(b.highlights) && b.highlights.length
+      ? `<ul class="highlights">${b.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : "";
     return `<article class="detail">
       <button class="back" data-back type="button">‹ ${t("back")}</button>
-      <div class="hero">${cover(b)}</div>
-      <button class="primary-btn" data-link="${esc(b.telegram_link || "")}" type="button">${t("download")}</button>
-      <h1>${esc(b.title)}</h1>
-      <div class="by">${esc(b.author || "")}</div>
-      <div class="chips">${chipsOf(b)}</div>
-      <section class="summary"><h3>${t("summary")}</h3><p>${esc(clampWords(b.summary || "", APP_CONFIG.summaryMaxWords))}</p></section>
+      <div class="hero">${cover(meta)}</div>
+      <button class="primary-btn" data-link="${esc(b.download_url || "")}" type="button">${t("download")}</button>
+      <h1>${esc(meta.title)}</h1>
+      <div class="by">${esc(meta.author || "")}</div>
+      <div class="chips">${chipsOf(meta)}</div>
+      <section class="summary"><h3>${t("summary")}</h3><p>${esc(clampWords(b.summary || "", APP_CONFIG.summaryMaxWords))}</p>${hl}</section>
       <dl class="facts">${facts}</dl></article>`;
   }
-  async function showDetail(id) {
-    S.snap = { html: view.innerHTML, mode: S.mode, total: S.total };
+  async function showDetail(id, card) {
+    S.snap = { html: view.innerHTML, mode: S.mode, shown: S.shown, done: S.done, offset: S.offset };
     stopObserver(); actions.hidden = true; window.scrollTo({ top: 0 });
-    view.innerHTML = `<div class="skel" style="flex:none;width:100%;max-width:420px;height:60vh;margin:6px auto;border-radius:22px"></div>`;
+    view.innerHTML = `<div class="skel detail-skel"></div>`;
     mountFloat();
-    try { view.innerHTML = detailHtml(await api.details(id, S.lang)); }
-    catch (e) { showError(() => showDetail(id)); }
+    try { view.innerHTML = detailHtml(await api.details(id, S.lang), card || {}); }
+    catch (e) {
+      if (e.status === 429 || e.body?.error === "daily_limit") return limitCard();
+      showError(() => showDetail(id, card));
+    }
   }
   function restore() {
     if (!S.snap) return showHome();
-    view.innerHTML = S.snap.html; S.mode = S.snap.mode; S.total = S.snap.total; S.snap = null;
+    const s = S.snap; S.snap = null;
+    view.innerHTML = s.html; S.mode = s.mode; S.shown = s.shown; S.done = s.done; S.offset = s.offset;
     view.querySelectorAll(".ad-slot").forEach((el) => { delete el.dataset.mounted; el.innerHTML = ""; });
     $("#float-ad").hidden = true;
-    actions.hidden = S.mode === "home";
-    if (S.mode === "internal") observeSentinel();
+    actions.hidden = S.mode === "home" || (S.mode === "search" && S.shown === 0);
+    if (S.mode === "search" && !S.done) observeSentinel();
     mountSlots(view);
     window.scrollTo({ top: 0 });
   }
@@ -263,19 +271,27 @@
     io.observe(s);
   }
 
-  async function openFromResult(id) {
+  async function openBook(id) {
     toast(t("sending_book"));
-    try { openLink((await api.details(id, S.lang)).telegram_link); }
-    catch (e) { toast(t("error")); }
+    try { openLink((await api.book(id)).download_url); }
+    catch (e) {
+      if (e.status === 429 || e.body?.error === "daily_limit") return showLimit();
+      toast(t("error"));
+    }
   }
 
   /* ---------- events ---------- */
   view.addEventListener("click", (e) => {
-    const book = e.target.closest(".book"); if (book) return showDetail(book.dataset.id);
-    const row = e.target.closest(".row"); if (row) return openFromResult(row.dataset.id);
-    const dl = e.target.closest("[data-link]"); if (dl) { toast(t("sending_book")); return openLink(dl.dataset.link); }
-    const ext = e.target.closest("[data-ext]"); if (ext) return runExternal(ext.dataset.ext);
+    const book = e.target.closest(".book");
+    if (book) return showDetail(book.dataset.id, null);
+    const row = e.target.closest(".row");
+    if (row) return openBook(row.dataset.id);
+    const dl = e.target.closest("[data-link]");
+    if (dl) { toast(t("sending_book")); return openLink(dl.dataset.link); }
+    const ext = e.target.closest("[data-ext]");
+    if (ext) return runExternal(ext.dataset.ext);
     if (e.target.closest("[data-back]")) return restore();
+    if (e.target.closest("[data-sub]")) return showLimit();
     if (e.target.closest("[data-retry]") && S.retry) return S.retry();
   });
 
@@ -297,16 +313,18 @@
     document.documentElement.dir = RTL_LANGS.includes(S.lang) ? "rtl" : "ltr";
     document.body.dataset.theme = S.theme;
     input.placeholder = t("search_placeholder");
-    $("#btn-external").textContent = t("external");
-    $("#btn-deep").textContent = t("deep");
     $("#lbl-internal").textContent = t("stat_internal");
     $("#lbl-external").textContent = t("stat_external");
+    $("#lbl-lang").textContent = t("label_language");
+    $("#lbl-theme").textContent = t("label_theme");
+    $("#btn-external").textContent = t("external");
+    $("#btn-deep").textContent = t("deep");
     fillSelects();
   }
   $("#lang").addEventListener("change", (e) => {
     S.lang = e.target.value; LS.set("lang", S.lang); S.topics = null; applyAll(); loadCounts();
     if (S.mode === "home") showHome();
-    else if (S.mode === "internal" && S.q) { S.run++; startResults(); loadMore(S.run); }
+    else if (S.mode === "search" && S.q) runSearch(S.q);
   });
   $("#theme").addEventListener("change", (e) => { S.theme = e.target.value; LS.set("theme", S.theme); applyAll(); });
 
@@ -343,6 +361,6 @@
   applyAll();
   startBg();
   loadCounts();
-  setInterval(loadCounts, 15000);
+  setInterval(loadCounts, COUNT_POLL_MS);
   showHome();
 })();

@@ -1,4 +1,4 @@
-// لایه‌ی ارتباط با سرور. هر درخواست initData تلگرام را هم می‌فرستد.
+// لایه‌ی ارتباط با سرور (miniapp_api.py). هر درخواست initData تلگرام را می‌فرستد.
 window.api = (function () {
   async function call(path, params) {
     const url = new URL(APP_CONFIG.apiBase + "/api" + path);
@@ -10,10 +10,11 @@ window.api = (function () {
     return body;
   }
   return {
-    search: (q, lang, offset, limit) => call("/search", { q, lang, offset, limit }),
-    external: (q, lang, mode) => call("/external-search", { q, lang, mode }),
     counts: () => call("/counts"),
     topics: () => call("/topics"),
+    search: (q, lang, offset, limit) => call("/search", { q, lang, offset, limit }),
+    book: (id) => call("/book", { id }),
     details: (id, lang) => call("/details", { id, lang }),
+    external: (q, lang, mode) => call("/external-search", { q, lang, mode }),
   };
 })();

@@ -13,19 +13,20 @@
 
   <header class="topbar">
     <div class="stats">
-      <span class="stat"><b id="count-internal">—</b> <small id="lbl-internal"></small></span>
-      <span class="stat"><b id="count-external">72M+</b> <small id="lbl-external"></small></span>
+      <div class="stat"><span id="lbl-internal" class="stat-label"></span><b id="count-internal">—</b></div>
+      <div class="stat"><span id="lbl-external" class="stat-label"></span><b id="count-external">72M+</b></div>
     </div>
 
-    <div class="searchbar">
+    <div class="searchbar" role="search">
       <svg class="s-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" type="search" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false">
       <button id="clear" class="clear" type="button" aria-label="Clear" hidden>×</button>
     </div>
+    <p id="hint" class="hint" hidden></p>
 
     <div class="controls">
-      <select id="lang" aria-label="Language"></select>
-      <select id="theme" aria-label="Theme"></select>
+      <label class="field"><span id="lbl-lang" class="field-label"></span><select id="lang"></select></label>
+      <label class="field"><span id="lbl-theme" class="field-label"></span><select id="theme"></select></label>
     </div>
 
     <div class="actions" id="actions" hidden>
@@ -40,7 +41,7 @@
   <div id="toast" class="toast" hidden></div>
 
   <div id="modal" class="modal" hidden>
-    <div class="sheet">
+    <div class="sheet" role="dialog" aria-modal="true">
       <h3 id="m-title"></h3>
       <p id="m-text"></p>
       <button id="m-sub" class="primary-btn" type="button"></button>
