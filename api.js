@@ -1,7 +1,8 @@
 // لایه‌ی ارتباط با سرور. هر خطا: ۱) روی صفحه‌ی برنامه با جزئیات نشان داده می‌شود،
 // ۲) برای مالک در تلگرام گزارش می‌شود (مثل گزارش‌های ربات).
 window.api = (function () {
-  const base = () => APP_CONFIG.apiBase;
+  // آدرس بدون / آخر؛ وگرنه آدرس‌ها // می‌شوند و سرور 404 می‌دهد
+  const base = () => String(APP_CONFIG.apiBase || "").replace(/\/+$/, "");
   const initData = () => (window.Telegram && Telegram.WebApp ? Telegram.WebApp.initData : "");
   const short = (v) => String(v ?? "-").slice(0, 160);
 
