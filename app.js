@@ -17,7 +17,7 @@
     theme: LS.get("theme", "book"),
     q: "", mode: "home",
     offset: 0, done: false, shown: 0, busy: false, run: 0,
-    topics: null, snap: null, retry: null,
+    topics: null, snap: null, retry: null, paying: false, extDenied: false,
   };
   const view = $("#view"), input = $("#q"), clearBtn = $("#clear"), actions = $("#actions"), hint = $("#hint");
 
@@ -94,10 +94,15 @@
   }
 
   /* ---------- counters: same source as the bot (books_stats, cached) ---------- */
+  function applyLocks() {
+    MODE.deep.closest(".mode").classList.toggle("locked", !S.paying);
+    MODE.external.closest(".mode").classList.toggle("locked", S.extDenied);
+  }
   function loadCounts() {
     api.counts().then((d) => {
       if (d.internal != null) $("#count-internal").textContent = num(d.internal);
       if (d.external) $("#count-external").textContent = d.external;
+      S.paying = !!d.paying; applyLocks();
     }).catch(() => {});
   }
 
@@ -166,7 +171,8 @@
     items.forEach((b) => {
       if (S.shown > 0 && S.shown % 5 === 0) frag.appendChild(adSlot("auto"));
       const row = document.createElement("button");
-      row.className = "row"; row.type = "button"; row.dataset.id = b.id;
+      row.className = "row"; row.type = "button"; row.dataset.id = b.id || "";
+      if (!b.id && b.download_url) row.dataset.ext = b.download_url;
       row.innerHTML = `<div class="rc">${cover(b)}</div><div class="rm">
         <div class="rt">${esc(b.title)}</div><div class="ra">${esc(b.author || "")}</div>
         <div class="chips">${chipsOf(b)}</div></div>`;
@@ -211,6 +217,8 @@
       if (!items.length) renderNotFound();
     } catch (e) {
       if (e.status === 429 || e.body?.error === "daily_limit") return limitCard();
+      if (e.status === 403) return limitCard();
+      if (e.status === 429 || e.body?.error === "daily_limit") { S.extDenied = true; applyLocks(); }
       if (e.status === 404) { toast(t("unavailable")); return renderNotFound(); }
       showError(() => runExternal(mode));
     }
@@ -296,6 +304,7 @@
     }
   }
   function runOuter(name) {
+    if (MODE[name].closest(".mode").classList.contains("locked")) return requestSubscribe();
     const q = MODE[name].value.trim();
     if ([...q].length < APP_CONFIG.minQueryChars) return toast(t("search_hint"));
     S.q = q; hint.hidden = true;
@@ -313,7 +322,7 @@
     const book = e.target.closest(".book");
     if (book) return showDetail(book.dataset.id, null);
     const row = e.target.closest(".row");
-    if (row) return openBook(row.dataset.id);
+    if (row) return row.dataset.ext ? openLink(row.dataset.ext) : openBook(row.dataset.id);
     const dl = e.target.closest("[data-link]");
     if (dl) { toast(t("sending_book")); return openLink(dl.dataset.link); }
     const ext = e.target.closest("[data-ext]");

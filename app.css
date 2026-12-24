@@ -459,3 +459,9 @@ main#view { padding:14px 18px 132px; }
 .nav-btn:active { transform:scale(.94); }
 .nav-btn small { font-size:11px; font-weight:600; }
 .nav-btn:hover { color:var(--accent); background:var(--glow); }
+
+/* ===== قفل حالت‌های جستجو: عمیق برای غیراشتراکی، خارجی وقتی سهمیه‌ی امروز تمام شده ===== */
+.mode.locked .searchbar { opacity:.55; border-style:dashed; }
+.mode.locked .searchbar input { cursor:pointer; }
+.mode.locked .go { background:var(--muted); }
+.mode.locked .mode-tag::after { content:" · 🔒"; font-weight:600; }

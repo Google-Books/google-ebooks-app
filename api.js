@@ -59,6 +59,7 @@ window.api = (function () {
   return {
     search: (q, lang, offset) => call("/search", { q, lang, offset, limit: APP_CONFIG.pageSize }),
     counts: () => call("/counts"),
+    external: (q, lang, mode) => call("/external", { q, lang, mode }),
     topics: () => call("/topics"),
     details: (id, lang) => call("/details", { id, lang }),
   };
