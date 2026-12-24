@@ -3,6 +3,8 @@ window.APP_CONFIG = {
   apiBase: "https://odd-wind-190d.hkymy9323.workers.dev/",
   botUsername: "@Google_ebooksbot",
   subscribeLink: "https://t.me/google_ebooksbot?start=subscribe",
+  supportLink: "https://t.me/Yearr2040",
+  donateLink: "https://t.me/google_ebooksbot?start=donate",
   defaultLang: "en",
   pageSize: 20,
   minQueryChars: 3,
@@ -10,7 +12,7 @@ window.APP_CONFIG = {
   topicBooks: 7,
   dailyInternalSearchLimit: 5,
   dailyExternalSearchLimit: 1,
-  summaryMaxWords: 150,
+  summaryMaxWords: 200,
   bannerKeys: {
     small: "e5c950c426a816f1e98db129cbe89048",  // 320x50
     medium: "0cdee48861ebf77b196539c326e19c60", // 468x60

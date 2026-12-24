@@ -25,10 +25,28 @@
       <div class="stat"><span id="lbl-external" class="stat-label"></span><b id="count-external">72M+</b></div>
     </div>
 
-    <div class="searchbar" role="search">
-      <svg class="s-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="search" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false">
-      <button id="clear" class="clear" type="button" aria-label="Clear" hidden>×</button>
+    <div class="modes" id="modes">
+      <div class="mode" data-mode="internal">
+        <div class="mode-tag" id="tag-internal"></div>
+        <div class="searchbar" role="search"><svg class="s-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" type="search" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button id="clear" class="clear" type="button" aria-label="Clear" hidden>×</button>
+        </div>
+      </div>
+      <div class="mode" data-mode="external">
+        <div class="mode-tag" id="tag-external"></div>
+        <div class="searchbar" role="search"><svg class="s-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q-ext" type="search" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button class="go" type="button" aria-label="Search">➜</button>
+        </div>
+      </div>
+      <div class="mode" data-mode="deep">
+        <div class="mode-tag" id="tag-deep"></div>
+        <div class="searchbar" role="search"><svg class="s-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q-deep" type="search" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button class="go" type="button" aria-label="Search">➜</button>
+        </div>
+      </div>
     </div>
     <p id="hint" class="hint" hidden></p>
 
@@ -41,6 +59,12 @@
   <main id="view" aria-live="polite"></main>
 
   <div id="float-ad" class="float-ad" hidden></div>
+  <nav class="bnav" aria-label="Navigation">
+    <button id="nav-support" class="nav-btn" type="button"><span aria-hidden="true">💬</span><small id="nav-t-support"></small></button>
+    <button id="nav-donate" class="nav-btn" type="button"><span aria-hidden="true">💝</span><small id="nav-t-donate"></small></button>
+    <button id="nav-search" class="nav-btn" type="button"><span aria-hidden="true">🔍</span><small id="nav-t-search"></small></button>
+    <button id="nav-home" class="nav-btn" type="button"><span aria-hidden="true">🏠</span><small id="nav-t-home"></small></button>
+  </nav>
   <div id="toast" class="toast" hidden></div>
 
   <div id="settings" class="modal" hidden>
@@ -66,6 +90,7 @@
 
   <script src="config.js"></script>
   <script src="i18n.js"></script>
+  <script src="i18n_nav.js"></script>
   <script src="api.js"></script>
   <script src="ads.js"></script>
   <script src="app.js"></script>

@@ -414,3 +414,48 @@ main#view {
 .sw-ocean .dot { background:linear-gradient(135deg,#0f7b9a,#5fd0d6); }
 .sw-graphite .dot { background:linear-gradient(135deg,#3b4148,#8a929c); }
 .settings-sheet .ghost-btn { margin-top:4px; }
+
+/* ===== نسخه ۵: پالت روشن و تمیز (الهام از سایت مورد پسند)، حالت‌های جستجو، نوار پایین ===== */
+body[data-theme="book"] {
+  --bg:#eef3ff; --bg2:#e3ebfb; --surface:#ffffff; --ink:#0f172a; --muted:#64748b;
+  --accent:#2563eb; --accent2:#60a5fa; --accent-ink:#ffffff; --line:#dbe4f5;
+  --shadow:rgba(30,64,175,.16); --glow:rgba(37,99,235,.18);
+}
+main#view { padding:14px 18px 132px; }
+.genre { margin:20px 0 28px; }
+.shelf { gap:18px; padding:6px 6px 16px; }
+.results, #rlist { gap:14px; }
+.row { padding:16px; border-radius:20px; margin:0 2px; }
+.book { margin:0 2px; }
+
+.modes { display:flex; flex-direction:column; gap:8px; }
+.mode { transition:opacity .25s ease, max-height .3s ease; }
+.mode.off { display:none; }
+.mode-tag { font-size:12px; font-weight:700; color:var(--muted); margin:0 8px 4px; }
+.searchbar { height:48px; }
+.searchbar .go {
+  flex:0 0 auto; width:34px; height:34px; border-radius:50%; border:0;
+  background:var(--accent); color:var(--accent-ink); font-size:16px;
+  margin-inline-start:auto;
+}
+
+.float-ad { bottom:66px; }
+
+.bnav {
+  position:fixed; left:0; right:0; bottom:0; z-index:30;
+  display:flex; justify-content:space-around; align-items:stretch; gap:4px;
+  padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));
+  background:color-mix(in srgb, var(--surface) 92%, transparent);
+  -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);
+  box-shadow:0 -10px 24px -18px var(--shadow);
+}
+.nav-btn {
+  flex:1; max-width:110px; border:0; background:none; color:var(--muted);
+  display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 0;
+  border-radius:14px; font-size:18px;
+  transition:transform .15s ease, background .2s ease, color .2s ease;
+}
+.nav-btn:active { transform:scale(.94); }
+.nav-btn small { font-size:11px; font-weight:600; }
+.nav-btn:hover { color:var(--accent); background:var(--glow); }

@@ -280,6 +280,34 @@
     }
   }
 
+  /* ---------- search modes: one active bar hides the others; empty bar brings them back ---------- */
+  const MODE = { internal: $("#q"), external: $("#q-ext"), deep: $("#q-deep") };
+  function focusMode(name) {
+    document.querySelectorAll(".mode").forEach((el) => el.classList.toggle("off", el.dataset.mode !== name));
+  }
+  function resetModes() { document.querySelectorAll(".mode").forEach((el) => el.classList.remove("off")); }
+  function bindMode(name) {
+    const el = MODE[name], box = el.closest(".mode");
+    el.addEventListener("focus", () => focusMode(name));
+    el.addEventListener("input", () => { if (!el.value.trim()) resetModes(); });
+    if (name !== "internal") {
+      el.addEventListener("keydown", (e) => { if (e.key === "Enter") runOuter(name); });
+      box.querySelector(".go").addEventListener("click", () => runOuter(name));
+    }
+  }
+  function runOuter(name) {
+    const q = MODE[name].value.trim();
+    if ([...q].length < APP_CONFIG.minQueryChars) return toast(t("search_hint"));
+    S.q = q; hint.hidden = true;
+    runExternal(name);
+  }
+
+  /* ---------- subscribe: same as the bot's subscribe button ---------- */
+  function requestSubscribe() {
+    try { if (tg && tg.initData && tg.sendData) { tg.sendData("subscribe"); return; } } catch (e) {}
+    openLink(APP_CONFIG.subscribeLink);
+  }
+
   /* ---------- events ---------- */
   view.addEventListener("click", (e) => {
     const book = e.target.closest(".book");
@@ -291,15 +319,20 @@
     const ext = e.target.closest("[data-ext]");
     if (ext) return runExternal(ext.dataset.ext);
     if (e.target.closest("[data-back]")) return restore();
-    if (e.target.closest("[data-sub]")) return showLimit();
+    if (e.target.closest("[data-sub]")) return requestSubscribe();
     if (e.target.closest("[data-retry]") && S.retry) return S.retry();
   });
 
   input.addEventListener("input", onInput);
+  bindMode("internal"); bindMode("external"); bindMode("deep");
+  $("#nav-home").addEventListener("click", () => { input.value = ""; S.q = ""; hint.hidden = true; clearBtn.hidden = true; resetModes(); showHome(); });
+  $("#nav-search").addEventListener("click", () => { resetModes(); window.scrollTo({ top: 0, behavior: "smooth" }); input.focus(); });
+  $("#nav-support").addEventListener("click", () => openLink(APP_CONFIG.supportLink));
+  $("#nav-donate").addEventListener("click", () => openLink(APP_CONFIG.donateLink));
   clearBtn.addEventListener("click", () => { input.value = ""; input.focus(); onInput(); });
   $("#btn-external").addEventListener("click", () => runExternal("external"));
   $("#btn-deep").addEventListener("click", () => runExternal("deep"));
-  $("#m-sub").addEventListener("click", () => openLink(APP_CONFIG.subscribeLink));
+  $("#m-sub").addEventListener("click", requestSubscribe);
   $("#m-close").addEventListener("click", () => ($("#modal").hidden = true));
   $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") $("#modal").hidden = true; });
   window.addEventListener("scroll", () => $(".topbar").classList.toggle("scrolled", scrollY > 4), { passive: true });
@@ -313,6 +346,9 @@
     document.documentElement.dir = RTL_LANGS.includes(S.lang) ? "rtl" : "ltr";
     document.body.dataset.theme = S.theme;
     input.placeholder = t("search_placeholder");
+    $("#q-ext").placeholder = t("ph_external"); $("#q-deep").placeholder = t("ph_deep");
+    $("#tag-internal").textContent = t("mode_internal"); $("#tag-external").textContent = t("mode_external"); $("#tag-deep").textContent = t("mode_deep");
+    ["home", "search", "support", "donate"].forEach((k) => ($("#nav-t-" + k).textContent = t("nav_" + k)));
     $("#lbl-internal").textContent = t("stat_internal");
     $("#lbl-external").textContent = t("stat_external");
     $("#lbl-lang").textContent = t("label_language");
