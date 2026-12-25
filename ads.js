@@ -8,6 +8,7 @@ window.ads = (function () {
   }
 
   function mountBanner(el, kind) {
+    if (kind === "square") { el.innerHTML = ""; return; } // تبلیغ مربعی حذف شد
     const key = APP_CONFIG.bannerKeys[kind];
     const [w, h] = SIZE[kind];
     el.innerHTML = "";
