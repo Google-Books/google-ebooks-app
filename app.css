@@ -210,3 +210,30 @@ body[data-theme="night"] .ph { background:linear-gradient(165deg,#1e2b47,#16203a
 .sw-graphite .dot { background:linear-gradient(135deg,#374151,#9ca3af); }
 
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation:none !important; transition:none !important; } }
+
+/* ===== نوار پایین با آیکون SVG و حالت فعال ===== */
+.bnav { height:64px; align-items:center; border-radius:22px 22px 0 0; box-shadow:0 -10px 30px -18px var(--shadow); }
+.nav-btn { position:relative; color:var(--muted); }
+.nav-btn .ni { width:44px; height:30px; display:grid; place-items:center; border-radius:999px; transition:background .25s ease, transform .25s ease; }
+.nav-btn .ni svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+.nav-btn small { font-size:11px; font-weight:700; margin-top:2px; }
+.nav-btn.active { color:var(--accent); }
+.nav-btn.active .ni { background:var(--soft); transform:translateY(-1px); }
+.nav-btn:hover { color:var(--accent); }
+
+/* ===== لودر آرام: سه کتاب که یکی‌یکی بالا می‌آیند ===== */
+.loader { display:flex; align-items:flex-end; justify-content:center; gap:10px; height:140px; padding-top:40px; }
+.loader span {
+  display:block; width:26px; height:64px; border-radius:6px 6px 3px 3px;
+  background:linear-gradient(180deg,var(--accent2),var(--accent));
+  box-shadow:0 10px 18px -12px var(--shadow);
+  animation:bookRise 1.6s ease-in-out infinite;
+  transform-origin:bottom;
+}
+.loader span:nth-child(2) { animation-delay:.2s; height:76px; }
+.loader span:nth-child(3) { animation-delay:.4s; height:56px; }
+@keyframes bookRise {
+  0%,100% { transform:translateY(0) scaleY(1); opacity:.75; }
+  50% { transform:translateY(-14px) scaleY(1.03); opacity:1; }
+}
+@media (prefers-reduced-motion: reduce) { .loader span { animation:none; } }

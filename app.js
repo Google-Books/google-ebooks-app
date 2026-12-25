@@ -82,6 +82,7 @@
 
   function showShelf() {
     S.mode = "shelf";
+    setNav("home");
     view.innerHTML = `<div class="skel-wrap"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>`;
     api.topics().then((d) => {
       const books = d.books || [];
@@ -122,8 +123,9 @@
 
   async function runInternal(reset) {
     if (S.busy || !S.q) return;
+    setNav("search");
     S.busy = true;
-    if (reset) { S.items = []; S.next = 0; view.innerHTML = `<div class="skel-wrap"><div class="skel"></div><div class="skel"></div></div>`; }
+    if (reset) { S.items = []; S.next = 0; view.innerHTML = `<div class="loader" aria-label="loading"><span></span><span></span><span></span></div>`; }
     try {
       const d = await api.search(S.q, S.lang, S.next || 0);
       S.items = S.items.concat(d.items || []);
@@ -137,7 +139,7 @@
   async function runOuter(mode) {
     if (!S.q) return;
     if (mode === "deep" && !S.paying) return showDeepLocked();
-    view.innerHTML = `<div class="skel-wrap"><div class="skel"></div><div class="skel"></div></div>`;
+    view.innerHTML = `<div class="loader" aria-label="loading"><span></span><span></span><span></span></div>`;
     try {
       const d = await api.external(S.q, S.lang, mode);
       S.items = d.items || [];
@@ -171,6 +173,9 @@
     } catch (e) { handleErr(e, S.mode); }
   }
 
+  function setNav(name) {
+    ["home", "search", "support", "donate"].forEach((k) => $("nav-" + k).classList.toggle("active", k === name));
+  }
   function setActions(show) { $("actions").hidden = !show; $("clear").hidden = !S.q; }
 
   function bindEvents() {
