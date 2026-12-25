@@ -3,69 +3,47 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f5efe3">
-  <meta name="description" content="Google eBooks — search millions of books">
+  <meta name="theme-color" content="#eef3ff">
   <title>Google eBooks</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="app.css">
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css?v=7">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body data-theme="book">
-  <canvas id="bg" aria-hidden="true"></canvas>
-
-  <header class="topbar">
-    <div class="tb-head"><div class="brand">Google eBooks</div>
+  <header class="topbar" id="topbar">
+    <div class="tb-head">
+      <div class="brand">Google eBooks</div>
       <button id="gear" class="gear" type="button" aria-label="Settings">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-      </button></div>
+      </button>
+    </div>
     <div class="stats">
-      <div class="stat"><span id="lbl-internal" class="stat-label"></span><b id="count-internal">—</b></div>
-      <div class="stat"><span id="lbl-external" class="stat-label"></span><b id="count-external">72M+</b></div>
+      <span class="stat"><span id="lbl-internal"></span> <b id="count-internal">—</b></span>
+      <span class="stat"><span id="lbl-external"></span> <b id="count-external">72M+</b></span>
     </div>
-
-    <div class="modes" id="modes">
-      <div class="mode" data-mode="internal">
-        <div class="mode-tag" id="tag-internal"></div>
-        <div class="searchbar" role="search"><svg class="s-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="q" type="search" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false">
-          <button id="clear" class="clear" type="button" aria-label="Clear" hidden>×</button>
-        </div>
-      </div>
-      <div class="mode" data-mode="external">
-        <div class="mode-tag" id="tag-external"></div>
-        <div class="searchbar" role="search"><svg class="s-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="q-ext" type="search" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false">
-          <button class="go" type="button" aria-label="Search">➜</button>
-        </div>
-      </div>
-      <div class="mode" data-mode="deep">
-        <div class="mode-tag" id="tag-deep"></div>
-        <div class="searchbar" role="search"><svg class="s-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="q-deep" type="search" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false">
-          <button class="go" type="button" aria-label="Search">➜</button>
-        </div>
-      </div>
+    <div class="searchbar" role="search">
+      <svg class="s-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button id="clear" class="clear" type="button" aria-label="Clear" hidden>×</button>
     </div>
-    <p id="hint" class="hint" hidden></p>
-
     <div class="actions" id="actions" hidden>
-      <button id="btn-external" class="chip-btn" type="button"></button>
-      <button id="btn-deep" class="chip-btn primary" type="button"></button>
+      <button id="btn-ext" class="chip-btn" type="button"></button>
+      <button id="btn-deep" class="chip-btn deep" type="button"><span id="btn-deep-t"></span><em id="deep-badge"></em></button>
     </div>
   </header>
 
-  <main id="view" aria-live="polite"></main>
+  <main id="view" class="view"></main>
 
-  <div id="float-ad" class="float-ad" hidden></div>
+  <div id="float-ad" class="float-ad"></div>
+
   <nav class="bnav" aria-label="Navigation">
     <button id="nav-support" class="nav-btn" type="button"><span aria-hidden="true">💬</span><small id="nav-t-support"></small></button>
     <button id="nav-donate" class="nav-btn" type="button"><span aria-hidden="true">💝</span><small id="nav-t-donate"></small></button>
     <button id="nav-search" class="nav-btn" type="button"><span aria-hidden="true">🔍</span><small id="nav-t-search"></small></button>
     <button id="nav-home" class="nav-btn" type="button"><span aria-hidden="true">🏠</span><small id="nav-t-home"></small></button>
   </nav>
-  <div id="toast" class="toast" hidden></div>
 
   <div id="settings" class="modal" hidden>
     <div class="sheet settings-sheet" role="dialog" aria-modal="true">
@@ -79,21 +57,13 @@
     </div>
   </div>
 
-  <div id="modal" class="modal" hidden>
-    <div class="sheet" role="dialog" aria-modal="true">
-      <h3 id="m-title"></h3>
-      <p id="m-text"></p>
-      <button id="m-sub" class="primary-btn" type="button"></button>
-      <button id="m-close" class="ghost-btn" type="button"></button>
-    </div>
-  </div>
-
   <script src="config.js"></script>
   <script src="i18n.js"></script>
   <script src="i18n_nav.js"></script>
   <script src="api.js"></script>
   <script src="ads.js"></script>
-  <script src="app.js"></script>
-  <script src="picker.js"></script>
+  <script src="app.js?v=7"></script>
+  <script src="picker.js?v=7"></script>
+  <script src="tgmini.js?v=7"></script>
 </body>
 </html>
