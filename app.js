@@ -4,8 +4,8 @@
   const view = $("view");
   const THEMES = ["book", "mono", "night", "ocean", "graphite"];
   const EXTRA = {
-    en: { vip: "Subscribers only", deep_only: "Deep search is for subscribers. Activate your subscription to unlock it.", ext_later: "External search" },
-    fa: { vip: "ویژه‌ی اشتراکی", deep_only: "جستجوی عمیق مخصوص کاربران اشتراکی است. برای دسترسی، اشتراک فعال کنید.", ext_later: "جستجوی خارجی" }
+    en: { vip: "Subscribers only", deep_only: "Deep search is for subscribers. Activate your subscription to unlock it.", ext_later: "External search", size: "Size", summary_unavailable: "Summary is not available yet." },
+    fa: { vip: "ویژه‌ی اشتراکی", deep_only: "جستجوی عمیق مخصوص کاربران اشتراکی است. برای دسترسی، اشتراک فعال کنید.", ext_later: "جستجوی خارجی", size: "حجم", summary_unavailable: "خلاصه هنوز آماده نیست." }
   };
   const S = {
     lang: localStorage.getItem("lang") || APP_CONFIG.defaultLang || "en",
@@ -151,13 +151,18 @@
     view.innerHTML = `<div class="skel-wrap"><div class="skel detail-skel"></div></div>`;
     try {
       const b = await api.details(id, S.lang);
+      const f = b.facts || {};
+      const facts = [["language", f.language], ["format", f.format], ["size", f.size], ["author", f.author]]
+        .filter((x) => x[1]).map(([k, v]) => `<div class="fact"><span>${esc(t(k))}</span><b>${esc(v)}</b></div>`).join("");
+      const summary = b.summary ? `<p>${esc(b.summary)}</p>` : `<p class="muted">${esc(t("summary_unavailable"))}</p>`;
       const hl = (b.highlights || []).map((x) => `<li>${esc(x)}</li>`).join("");
       view.innerHTML = `<button class="back" data-back type="button">‹ ${esc(t("back"))}</button>
         <div class="detail">
           <div class="hero"><div class="cover big">${coverHtml(b)}</div></div>
           <h1 class="dtitle">${esc(b.title)}</h1>
           <div class="dby">${esc(b.author || "")}</div>
-          <section class="card"><h3>${esc(t("summary"))}</h3><p>${esc(b.summary || "")}</p>${hl ? `<ul class="hl">${hl}</ul>` : ""}</section>
+          <div class="facts">${facts}</div>
+          <section class="card"><h3>${esc(t("summary"))}</h3>${summary}${hl ? `<ul class="hl">${hl}</ul>` : ""}</section>
           <button class="primary-btn" id="dl" type="button">${esc(t("download"))}</button>
         </div>`;
       view.querySelector("[data-back]").onclick = () => (S.q ? renderResults() : showShelf());
@@ -178,6 +183,10 @@
       if ([...S.q].length < APP_CONFIG.minQueryChars) return;
       setActions(true);
       timer = setTimeout(() => runInternal(true), APP_CONFIG.debounceMs || 300);
+    });
+    $("q").enterKeyHint = "search";
+    $("q").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); if (S.q) { setActions(true); runInternal(true); } }
     });
     $("clear").onclick = () => { $("q").value = ""; S.q = ""; setActions(false); showShelf(); $("q").focus(); };
     $("btn-ext").onclick = () => runOuter("external");
