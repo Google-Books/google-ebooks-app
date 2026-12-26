@@ -20,5 +20,7 @@ window.APP_CONFIG = {
     large: "975dc6229b1f3a0d9230a48d53928928",  // 728x90
     square: "0327fb577626842b640c032cf6681577"  // 300x250
   },
-  nativeKey: "f1bb727e94a578aa9ecbbe7cdbd9d85a"
+  nativeKey: "f1bb727e94a578aa9ecbbe7cdbd9d85a",
+  nativeSrc: "https://bauval.org/21/f1bb727e94a578aa9ecbbe7cdbd9d85a",            // آدرس کامل اسکریپت بنر native از داشبورد تبلیغ (خالی = نمایش داده نمی‌شود)
+  nativeContainerId: "container-f1bb727e94a578aa9ecbbe7cdbd9d85a"     // شناسه‌ی div که اسکریپت native در آن می‌نویسد
 };

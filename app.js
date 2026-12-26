@@ -94,6 +94,7 @@
     S.view = name;
     document.body.classList.toggle("detail-mode", name === "detail");
     if (name === "detail") $("support-card").hidden = true;
+    if (name !== "results") { setFloat(false); if (endObserver) { endObserver.disconnect(); endObserver = null; } }
   }
 
   // ----- کاور و کارت‌ها -----
@@ -142,6 +143,7 @@
     S.run++; S.extRun++; S.deep = false; S.showExt = false;
     clearTimeout(S.slowTimer); S.slow = false;
     view.innerHTML = `<div class="home-ad">${squareHtml()}</div>`;
+    setFloat(false);
     setActions(false);
   }
 
@@ -167,12 +169,38 @@
   }
   // بنر اول بعد از نتیجه‌ی دوم، دوم بعد از هفتم، سوم بعد از دوازدهم، و بعد از آن هر پنج نتیجه
   function listWithAds(items, rowFn) {
-    const out = [];
-    items.forEach((b, i) => {
-      out.push(rowFn(b, i));
-      if (i >= 1 && (i - 1) % 5 === 0) out.push(bannerHtml());
-    });
-    return `<section class="list">${out.join("")}</section>`;
+    return `<section class="list">${items.map((b, i) => rowFn(b, i)).join("")}</section>`;
+  }
+
+  // بنر انتهای فهرست: بیش از ۲۰ نتیجه → native؛ ۱۰ تا ۲۰ → مربعی؛ کمتر از ۱۰ → هیچ
+  function endAdHtml(count, complete) {
+    if (!complete) return "";
+    if (count > 20) return nativeHtml();
+    if (count >= 10) return `<div class="lower-end">${squareHtml()}</div>`;
+    return "";
+  }
+  function nativeHtml() {
+    const src = APP_CONFIG.nativeSrc, id = APP_CONFIG.nativeContainerId;
+    if (!src || !id) return "";
+    const doc = `<!doctype html><html><body style="margin:0;background:transparent"><div id="${id}"></div>` +
+      `<script async data-cfasync="false" src="${src}"></script></body></html>`;
+    return `<div class="ad-slot native"><iframe class="ad-frame" width="100%" height="300" scrolling="no" frameborder="0" srcdoc="${esc(doc)}"></iframe></div>`;
+  }
+
+  // بنر شناور پایین صفحه: ثابت، بدون تکان؛ وقتی انتهای فهرست دیده شود پنهان، و وقتی دور شد دوباره نمایش داده می‌شود
+  function setFloat(visible) {
+    const box = $("float-ad");
+    if (!box) return;
+    if (visible && !box.dataset.ready) { box.innerHTML = bannerHtml(); box.dataset.ready = "1"; }
+    box.hidden = !visible;
+  }
+  let endObserver = null;
+  function watchListEnd() {
+    if (endObserver) { endObserver.disconnect(); endObserver = null; }
+    const end = $("list-end");
+    if (!end || !("IntersectionObserver" in window)) { setFloat(S.view === "results"); return; }
+    endObserver = new IntersectionObserver((entries) => setFloat(!entries[0].isIntersecting));
+    endObserver.observe(end);
   }
 
   // ----- پیام حمایت -----
@@ -226,14 +254,27 @@
     paintResults();
   }
 
+  // جستجوی خارجی: اگر سرور هنوز آماده نباشد (pending)، چند بار با فاصله‌ی کوتاه دوباره می‌پرسیم
+  const EXT_POLLS = 8, EXT_POLL_MS = 2000;
   async function fetchExt(id, mode) {
     const rid = ++S.extRun;
     S.ext = { items: [], total: 0, state: "loading", mode };
     paintResults();
+    await pollExt(id, mode, rid, 0);
+  }
+  async function pollExt(id, mode, rid, tries) {
     try {
       const d = await api.external(S.q, S.lang, mode);
       if (id !== S.run || rid !== S.extRun) return;
-      S.ext = { items: d.items || [], total: d.total || 0, state: "done", mode };
+      if (d.pending) {
+        if (tries < EXT_POLLS) {
+          setTimeout(() => pollExt(id, mode, rid, tries + 1), EXT_POLL_MS);
+          return;
+        }
+        S.ext = { items: [], total: 0, state: "error", mode };
+      } else {
+        S.ext = { items: d.items || [], total: d.total || 0, state: "done", mode };
+      }
     } catch (e) {
       if (id !== S.run || rid !== S.extRun) return;
       S.ext = { items: [], total: 0, state: "error", mode };
@@ -265,6 +306,7 @@
       if (lib.state === "error") parts.push(busyLine);
       if (lib.items.length) parts.push(listWithAds(lib.items, (b) => libRow(b)));
       if (pendingLib && lib.items.length) parts.push(`<div class="more"><span class="spin"></span></div>`);
+      if (lib.items.length) parts.push(endAdHtml(lib.items.length, lib.next == null));
       // هیچ نتیجه‌ای نیست: متن «پیدا نشد» و زیرش تبلیغ مربعی، نه صفحه‌ی خالی
       if (lib.state === "done" && !lib.items.length) {
         if (ext.state !== "loading" && !ext.items.length) {
@@ -277,12 +319,15 @@
       if (ext.items.length) {
         parts.push(`<div class="summary">${esc(t("ext_found", { n: num(ext.total) }))}</div>`);
         parts.push(listWithAds(ext.items, (b, i) => extRow(b, i)));
+        parts.push(endAdHtml(ext.items.length, true));
       }
     }
 
     if (pending && S.slow) parts.push(`<div class="slow">${esc(t("slow_search"))}</div>`);
+    parts.push(`<div id="list-end" class="list-end"></div>`);
     view.innerHTML = parts.join("");
     hydrateCovers(view);
+    watchListEnd();
   }
 
   // ----- جزئیات و دانلود -----

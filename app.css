@@ -329,3 +329,11 @@ body.detail-mode .view { padding-top:18px; }
 /* ----- پیدا نشد: متن و زیرش تبلیغ مربعی ----- */
 .nothing-found { text-align:center; margin:14vh 16px 0; font-size:15px; font-weight:800; color:var(--muted); line-height:1.8; }
 .nothing-found + .lower-ad { margin-top:14px; }
+
+/* ----- بنر شناور پایین صفحه: ثابت، ارتفاع ثابت (بدون تکان) ----- */
+.float-ad { position:fixed; left:0; right:0; bottom:0; z-index:30; height:96px; display:flex; align-items:center; justify-content:center; background:var(--surface); border-top:1px solid var(--line); box-shadow:0 -10px 24px -18px var(--shadow); }
+.float-ad[hidden] { display:none !important; }
+.float-ad .ad-frame { display:block; }
+.list-end { height:1px; }
+.lower-end { display:flex; justify-content:center; margin-top:14px; }
+.ad-slot.native { margin:14px 0; }
