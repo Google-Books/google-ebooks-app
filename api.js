@@ -63,5 +63,6 @@ window.api = (function () {
     topics: () => call("/topics"),
     details: (id, lang) => call("/details", { id, lang }),
     book: (id) => call("/book", { id }),
+    suggest: (q, lang) => call("/suggest", { q, lang }),
   };
 })();

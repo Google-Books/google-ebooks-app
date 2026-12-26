@@ -8,6 +8,7 @@ window.APP_CONFIG = {
   defaultLang: "en",
   pageSize: 20,
   minQueryChars: 3,
+  socialBarUrl: "https://bauval.org/14/885296cdcfc567fd87046a37a82fa63d",
   debounceMs: 250,
   topicBooks: 7,
   dailyInternalSearchLimit: 5,

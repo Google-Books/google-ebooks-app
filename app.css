@@ -160,7 +160,7 @@ body[data-theme="night"] .ph-title { color:#e8edf7; }
 .detail { display:flex; flex-direction:column; max-width:520px; margin:0 auto; }
 .hero { display:flex; justify-content:center; margin:4px 0 18px; }
 .hero .cover.big {
-  width:min(230px,62vw); aspect-ratio:2/3; height:auto; border-radius:16px; overflow:hidden; position:relative;
+  width:min(172px,46vw); aspect-ratio:2/3; height:auto; border-radius:16px; overflow:hidden; position:relative;
   box-shadow:0 26px 40px -22px var(--shadow);
 }
 .dtitle { margin:0; text-align:center; font-size:22px; font-weight:800; line-height:1.45; color:var(--accent); }
@@ -307,3 +307,13 @@ body.detail-mode .view { padding-top:18px; }
 .dtitle { overflow-wrap:anywhere; word-break:break-word; }
 .detail { width:100%; }
 .rt, .ra { overflow-wrap:anywhere; word-break:break-word; }
+
+/* ----- پیشنهاد قالب جستجو ----- */
+.suggest { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 2px 0; }
+.suggest[hidden] { display:none !important; }
+.sg-chip {
+  min-height:42px; padding:8px 12px; border-radius:14px; border:1px solid var(--line); background:var(--surface);
+  color:var(--soft-ink); font-size:13px; font-weight:700; text-align:start; overflow-wrap:anywhere; line-height:1.5;
+}
+.sg-chip:active { transform:scale(.98); }
+.suggest .sg-chip:last-child:nth-child(odd) { grid-column:1 / -1; }

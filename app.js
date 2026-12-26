@@ -61,11 +61,11 @@
   };
 
   // ----- پیوندها: همه‌ی دکمه‌های حمایت به همان واکنش دکمه‌ی حمایت داخل ربات می‌روند -----
-  function openLink(url, closeAfter) {
+  // باز کردن لینک بدون بستن برنامه: برنامه پایین می‌رود و کاربر به لینک می‌رسد
+  function openLink(url) {
     if (!url) return;
-    if (tg && tg.openTelegramLink && url.startsWith("https://t.me/")) tg.openTelegramLink(url);
+    if (tg && tg.openLink) tg.openLink(url);
     else window.open(url, "_blank");
-    if (closeAfter && tg && tg.close) setTimeout(() => tg.close(), 250);
   }
   function supportUrl() {
     const bot = String(APP_CONFIG.botUsername || "").replace(/^@/, "");
@@ -301,11 +301,23 @@
           fact(t("type_label"), (b.format || "").toUpperCase()) +
           fact(t("lang_label"), langName(b.language)) +
         `</div>` +
-        `<div class="detail-ad">${squareHtml()}</div>` +
         `<button class="dl-btn" id="dl" type="button" ${canDownload ? "" : "disabled"}>${esc(t("download_book"))}</button>` +
+        `<div class="detail-ad">${squareHtml()}</div>` +
       `</div>`;
-    $("dl").onclick = () => (ext ? openLink(b.bot_link, true) : openLink(b.download_url));
+    $("dl").onclick = () => (ext ? openLink(b.bot_link) : openLink(b.download_url));
+    mountSocialBar();
     hydrateCovers(view);
+  }
+
+  // تبلیغ اجتماعی: فقط در صفحه‌ی جزئیات، یک بار بارگذاری می‌شود
+  function mountSocialBar() {
+    const src = APP_CONFIG.socialBarUrl;
+    if (!src || document.getElementById("social-bar")) return;
+    const el = document.createElement("script");
+    el.id = "social-bar";
+    el.setAttribute("data-cfasync", "false");
+    el.src = src;
+    document.body.appendChild(el);
   }
 
   async function openBook(id) {
@@ -338,13 +350,35 @@
     }
   }
 
+  // ----- پیشنهاد قالب جستجو زیر نوار جستجو -----
+  let suggestTimer = null, suggestSeq = 0;
+  function renderSuggest(items) {
+    const box = $("suggest");
+    if (!items || !items.length) { box.hidden = true; box.innerHTML = ""; return; }
+    box.innerHTML = items.map((x) => `<button class="sg-chip" type="button" data-sg="${esc(x)}">${esc(x)}</button>`).join("");
+    box.hidden = false;
+  }
+  function requestSuggest() {
+    clearTimeout(suggestTimer);
+    const q = S.q;
+    if ([...q].length < 2) { renderSuggest([]); return; }
+    suggestTimer = setTimeout(async () => {
+      const seq = ++suggestSeq;
+      try {
+        const d = await api.suggest(q, S.lang);
+        if (seq === suggestSeq && q === S.q) renderSuggest(d.items || []);
+      } catch (_) { renderSuggest([]); }
+    }, 300);
+  }
+
   // ----- رویدادها -----
   function onQueryInput() {
     S.q = $("q").value.trim();
     $("clear").hidden = !S.q;
     clearTimeout(S.debounce);
     clearTimeout(S.countTimer);
-    if (!S.q) { showHome(); return; }
+    if (!S.q) { renderSuggest([]); showHome(); return; }
+    requestSuggest();
     setActions([...S.q].length >= 2);
     if ([...S.q].length < (APP_CONFIG.minQueryChars || 3)) return;
     S.debounce = setTimeout(() => startSearch(false), APP_CONFIG.debounceMs || 250);
@@ -352,6 +386,7 @@
   }
 
   function submitSearch() {
+    renderSuggest([]);
     clearTimeout(S.debounce);
     clearTimeout(S.countTimer);
     countIfNew();
@@ -370,8 +405,17 @@
       if (!S.deepAllowed || [...S.q].length < 2) return;
       startSearch(true);
     };
-    $("donate-top").onclick = () => openLink(supportUrl(), true);
-    $("support-go").onclick = () => openLink(supportUrl(), true);
+    $("suggest").addEventListener("click", (e) => {
+      const chip = e.target.closest("[data-sg]");
+      if (!chip) return;
+      $("q").value = chip.dataset.sg;
+      S.q = chip.dataset.sg;
+      $("clear").hidden = false;
+      renderSuggest([]);
+      submitSearch();
+    });
+    $("donate-top").onclick = () => openLink(supportUrl());
+    $("support-go").onclick = () => openLink(supportUrl());
     $("support-x").onclick = () => { $("support-card").hidden = true; };
 
     view.addEventListener("click", (e) => {
