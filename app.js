@@ -52,6 +52,7 @@
     try { return new Intl.NumberFormat(LOCALE[S.lang] || "en-US").format(Number(n || 0)); }
     catch (_) { return String(n || 0); }
   };
+  const clean = (s) => String(s ?? "").replace(/_+/g, " ").replace(/\s+/g, " ").trim();
   const hue = (s) => { let h = 0; for (const ch of String(s || "")) h = (h * 31 + ch.codePointAt(0)) % 360; return h; };
   const langName = (code) => {
     const c = String(code || "").toLowerCase();
@@ -101,15 +102,15 @@
     const url = b.cover_url || (cached || null);
     if (url) return `<img loading="lazy" decoding="async" src="${esc(url)}" alt="">`;
     const attr = b.id && cached === undefined ? ` data-cover-id="${esc(b.id)}"` : "";
-    return `<div class="ph"${attr} style="--h:${hue(b.title)}"><span class="ph-title">${esc(b.title || "")}</span>` +
+    return `<div class="ph"${attr} style="--h:${hue(b.title)}"><span class="ph-title">${esc(clean(b.title))}</span>` +
       (b.author ? `<span class="ph-author">${esc(b.author)}</span>` : "") + `</div>`;
   }
   const libRow = (b) =>
     `<article class="row" data-kind="lib" data-id="${esc(b.id)}"><div class="cover">${coverBox(b)}</div>` +
-    `<div class="rm"><h3 class="rt">${esc(b.title || "—")}</h3><div class="ra">${esc(b.author || "")}</div></div></article>`;
+    `<div class="rm"><h3 class="rt">${esc(clean(b.title) || "—")}</h3><div class="ra">${esc(b.author || "")}</div></div></article>`;
   const extRow = (b, i) =>
     `<article class="row" data-kind="ext" data-idx="${i}"><div class="cover">${coverBox(b)}</div>` +
-    `<div class="rm"><h3 class="rt">${esc(b.title || "—")}</h3><div class="ra">${esc(b.author || "")}</div></div></article>`;
+    `<div class="rm"><h3 class="rt">${esc(clean(b.title) || "—")}</h3><div class="ra">${esc(b.author || "")}</div></div></article>`;
 
   async function hydrateCovers(root) {
     const ids = [...new Set([...root.querySelectorAll("[data-cover-id]")].map((e) => e.dataset.coverId))]
@@ -140,22 +141,38 @@
     setMode("home");
     S.run++; S.extRun++; S.deep = false; S.showExt = false;
     clearTimeout(S.slowTimer); S.slow = false;
-    view.innerHTML = `<div class="home-ad" id="home-ad"></div>`;
-    mountSquareAd();
+    view.innerHTML = `<div class="home-ad">${squareHtml()}</div>`;
     setActions(false);
   }
 
-  // تبلیغ مربعی صفحه‌ی اصلی؛ فقط وقتی جستجویی نیست نمایش داده می‌شود (با رفتن به نتایج خودبه‌خود حذف می‌شود)
-  function mountSquareAd() {
-    const el = $("home-ad");
+  // ----- تبلیغ‌ها: بنر بر اساس عرض صفحه، و مربعی؛ هر کدام در iframe جداگانه تا تنظیماتشان با هم تداخل نکند -----
+  const AD_SIZES = { large: [728, 90], medium: [468, 60], small: [320, 50] };
+  function adDoc(key, w, h) {
+    return `<!doctype html><html><body style="margin:0;background:transparent;display:flex;justify-content:center">` +
+      `<script>atOptions={'key':'${key}','format':'iframe','height':${h},'width':${w},'params':{}};</script>` +
+      `<script src="https://bauval.org/22/${key}"></script></body></html>`;
+  }
+  function bannerHtml() {
+    const w = window.innerWidth;
+    const kind = w >= 728 ? "large" : w >= 468 ? "medium" : "small";
+    const key = APP_CONFIG.bannerKeys && APP_CONFIG.bannerKeys[kind];
+    if (!key) return "";
+    const [bw, bh] = AD_SIZES[kind];
+    return `<div class="ad-slot"><iframe class="ad-frame" width="${bw}" height="${bh}" scrolling="no" frameborder="0" srcdoc="${esc(adDoc(key, bw, bh))}"></iframe></div>`;
+  }
+  function squareHtml() {
     const key = APP_CONFIG.bannerKeys && APP_CONFIG.bannerKeys.square;
-    if (!el || !key) return;
-    const opt = document.createElement("script");
-    opt.textContent = `atOptions = {'key':'${key}','format':'iframe','height':250,'width':300,'params':{}};`;
-    const src = document.createElement("script");
-    src.src = `https://bauval.org/22/${key}`;
-    src.dataset.cfasync = "false";
-    el.append(opt, src);
+    if (!key) return "";
+    return `<div class="ad-slot square"><iframe class="ad-frame" width="300" height="250" scrolling="no" frameborder="0" srcdoc="${esc(adDoc(key, 300, 250))}"></iframe></div>`;
+  }
+  // بنر اول بعد از نتیجه‌ی دوم، دوم بعد از هفتم، سوم بعد از دوازدهم، و بعد از آن هر پنج نتیجه
+  function listWithAds(items, rowFn) {
+    const out = [];
+    items.forEach((b, i) => {
+      out.push(rowFn(b, i));
+      if (i >= 1 && (i - 1) % 5 === 0) out.push(bannerHtml());
+    });
+    return `<section class="list">${out.join("")}</section>`;
   }
 
   // ----- پیام حمایت -----
@@ -229,39 +246,36 @@
     const { lib, ext } = S;
     const pendingLib = lib.state === "loading";
     const pending = pendingLib || ext.state === "loading";
+    const busyLine = `<div class="ext-status">${esc(t("error"))} <button class="mini-btn" data-retry="lib" type="button">${esc(t("retry"))}</button></div>`;
     const parts = [];
 
     if (!S.showExt) {
-      // نتایج داخلی
       if (lib.items.length) {
         parts.push(`<div class="summary">${esc(t(lib.capped ? "results_more" : "results_count", { n: num(lib.total) }))}</div>`);
       }
-      if (pendingLib && !lib.items.length) parts.push(`<div class="loader"><span></span><span></span><span></span></div>`);
-      if (lib.state === "error") {
-        parts.push(`<div class="ext-status">${esc(t("error"))} <button class="mini-btn" data-retry="lib" type="button">${esc(t("retry"))}</button></div>`);
-      }
-      if (lib.items.length) parts.push(`<section class="list">${lib.items.map(libRow).join("")}</section>`);
-      if (pendingLib && lib.items.length) parts.push(`<div class="more"><span class="spin"></span></div>`);
-
-      // دکمه‌ی منابع خارجی: تعداد یافته‌شده، و با کلیک فهرست آن جایگزین نتایج داخلی می‌شود
+      // دکمه‌ی آبی منابع خارجی، بالای همه‌ی نتایج
       if (ext.state === "loading") {
         parts.push(`<button class="ext-btn" type="button" disabled><span class="spin"></span>${esc(t("ext_loading"))}</button>`);
+      } else if (ext.state === "done" && ext.items.length) {
+        parts.push(`<button class="ext-btn" data-ext-open type="button"><span>${esc(t("ext_found", { n: num(ext.total) }))}</span><span class="ext-arrow" aria-hidden="true">‹</span></button>`);
       } else if (ext.state === "error") {
         parts.push(`<div class="ext-status">${esc(t("ext_failed"))} <button class="mini-btn" data-retry="ext" type="button">${esc(t("ext_retry"))}</button></div>`);
-      } else if (ext.items.length) {
-        parts.push(`<button class="ext-btn" data-ext-open type="button"><span>${esc(t("ext_found", { n: num(ext.total) }))}</span><span class="ext-arrow" aria-hidden="true">‹</span></button>`);
       }
+      if (pendingLib && !lib.items.length) parts.push(`<div class="loader"><span></span><span></span><span></span></div>`);
+      if (lib.state === "error") parts.push(busyLine);
+      if (lib.items.length) parts.push(listWithAds(lib.items, (b) => libRow(b)));
+      if (pendingLib && lib.items.length) parts.push(`<div class="more"><span class="spin"></span></div>`);
+      // نتیجه‌ای در منابع داخلی نیست: تبلیغ مربعی کمی پایین‌تر از وسط صفحه
+      if (lib.state === "done" && !lib.items.length) parts.push(`<div class="lower-ad">${squareHtml()}</div>`);
     } else {
-      // فهرست منابع خارجی
       parts.push(`<button class="ext-back" data-ext-back type="button">‹ ${esc(t("ext_back"))}</button>`);
       if (ext.items.length) {
         parts.push(`<div class="summary">${esc(t("ext_found", { n: num(ext.total) }))}</div>`);
-        parts.push(`<section class="list">${ext.items.map(extRow).join("")}</section>`);
+        parts.push(listWithAds(ext.items, (b, i) => extRow(b, i)));
       }
     }
 
     if (pending && S.slow) parts.push(`<div class="slow">${esc(t("slow_search"))}</div>`);
-    // جستجوی بی‌نتیجه: هیچ پیام یا جای‌خالی‌ای نشان داده نمی‌شود
     view.innerHTML = parts.join("");
     hydrateCovers(view);
   }
@@ -280,13 +294,14 @@
       `<button class="back" data-back type="button">‹ ${esc(t("back"))}</button>` +
       `<div class="detail">` +
         `<div class="hero"><div class="cover big">${coverBox(b)}</div></div>` +
-        `<h1 class="dtitle">${esc(b.title || "—")}</h1>` +
+        `<h1 class="dtitle">${esc(clean(b.title) || "—")}</h1>` +
         `<div class="dby">${esc(b.author || "")}</div>` +
         `<div class="facts">` +
           fact(t("size_label"), b.size) +
           fact(t("type_label"), (b.format || "").toUpperCase()) +
           fact(t("lang_label"), langName(b.language)) +
         `</div>` +
+        `<div class="detail-ad">${squareHtml()}</div>` +
         `<button class="dl-btn" id="dl" type="button" ${canDownload ? "" : "disabled"}>${esc(t("download_book"))}</button>` +
       `</div>`;
     $("dl").onclick = () => (ext ? openLink(b.bot_link, true) : openLink(b.download_url));

@@ -35,7 +35,6 @@ window.api = (function () {
       server: short(base()), page: short(location.origin),
       telegram_data: initData() ? "yes" : "no", time: new Date().toISOString(),
     };
-    showDiag(info);
     report(info);
     const err = new Error(kind);
     err.status = status;

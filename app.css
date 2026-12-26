@@ -294,3 +294,16 @@ body.detail-mode .view { padding-top:18px; }
 .ext-back {
   border:0; background:none; color:var(--accent); font-weight:800; font-size:14px; padding:4px 2px 12px;
 }
+
+/* ----- تبلیغ‌ها ----- */
+.ad-slot { display:flex; justify-content:center; margin:6px 0; max-width:100%; overflow:hidden; }
+.ad-slot.square { margin:0; }
+.ad-frame { border:0; max-width:100%; background:transparent; }
+.lower-ad { display:flex; justify-content:center; margin-top:18vh; }
+.home-ad { display:flex; justify-content:center; margin-top:12px; }
+.detail-ad { display:flex; justify-content:center; margin:16px 0 10px; }
+
+/* ----- عنوان‌های طولانی بشکنند، نه اینکه از صفحه بیرون بزنند ----- */
+.dtitle { overflow-wrap:anywhere; word-break:break-word; }
+.detail { width:100%; }
+.rt, .ra { overflow-wrap:anywhere; word-break:break-word; }
