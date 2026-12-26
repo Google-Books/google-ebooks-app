@@ -317,3 +317,11 @@ body.detail-mode .view { padding-top:18px; }
 }
 .sg-chip:active { transform:scale(.98); }
 .suggest .sg-chip:last-child:nth-child(odd) { grid-column:1 / -1; }
+
+/* ----- گیت VPN: صفحه‌ی کامل پیام، بدون هیچ داده‌ای ----- */
+.vpn-gate {
+  position:fixed; inset:0; z-index:200; display:flex; align-items:center; justify-content:center;
+  padding:28px; background:var(--bg); text-align:center;
+}
+.vpn-gate[hidden] { display:none !important; }
+.vpn-gate p { max-width:360px; margin:0; font-size:16px; font-weight:800; line-height:2; color:var(--ink); }

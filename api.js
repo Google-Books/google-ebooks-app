@@ -30,6 +30,13 @@ window.api = (function () {
   }
 
   function fail(route, kind, status, detail) {
+    if (status === 403 && String(detail).includes("vpn")) {
+      // VPN/پروکسی فعال است: این خطا نیست؛ صفحه‌ی برنامه پیام خاموش کردن VPN را نشان می‌دهد
+      window.dispatchEvent(new Event("vpn-block"));
+      const gate = new Error("vpn");
+      gate.status = 403; gate.vpn = true;
+      throw gate;
+    }
     const info = {
       route, kind, status: status ?? "-", detail: short(detail),
       server: short(base()), page: short(location.origin),

@@ -371,6 +371,25 @@
     }, 300);
   }
 
+  // ----- گیت VPN: تا وقتی VPN/پروکسی روشن است، هیچ نتیجه‌ای نشان داده نمی‌شود -----
+  let vpnTimer = null;
+  function showVpnGate() {
+    $("vpn-msg").textContent = t("vpn_msg");
+    $("vpn-gate").hidden = false;
+    if (vpnTimer) return;
+    vpnTimer = setInterval(async () => {
+      try {
+        await api.counts();
+        clearInterval(vpnTimer);
+        vpnTimer = null;
+        $("vpn-gate").hidden = true;
+        loadCounts();
+        if (S.view === "home") showHome();
+      } catch (_) { /* هنوز VPN روشن است؛ دوباره بررسی می‌شود */ }
+    }, 4000);
+  }
+  window.addEventListener("vpn-block", showVpnGate);
+
   // ----- رویدادها -----
   function onQueryInput() {
     S.q = $("q").value.trim();
