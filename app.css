@@ -325,3 +325,7 @@ body.detail-mode .view { padding-top:18px; }
 }
 .vpn-gate[hidden] { display:none !important; }
 .vpn-gate p { max-width:360px; margin:0; font-size:16px; font-weight:800; line-height:2; color:var(--ink); }
+
+/* ----- پیدا نشد: متن و زیرش تبلیغ مربعی ----- */
+.nothing-found { text-align:center; margin:14vh 16px 0; font-size:15px; font-weight:800; color:var(--muted); line-height:1.8; }
+.nothing-found + .lower-ad { margin-top:14px; }

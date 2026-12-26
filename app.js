@@ -265,8 +265,13 @@
       if (lib.state === "error") parts.push(busyLine);
       if (lib.items.length) parts.push(listWithAds(lib.items, (b) => libRow(b)));
       if (pendingLib && lib.items.length) parts.push(`<div class="more"><span class="spin"></span></div>`);
-      // نتیجه‌ای در منابع داخلی نیست: تبلیغ مربعی کمی پایین‌تر از وسط صفحه
-      if (lib.state === "done" && !lib.items.length) parts.push(`<div class="lower-ad">${squareHtml()}</div>`);
+      // هیچ نتیجه‌ای نیست: متن «پیدا نشد» و زیرش تبلیغ مربعی، نه صفحه‌ی خالی
+      if (lib.state === "done" && !lib.items.length) {
+        if (ext.state !== "loading" && !ext.items.length) {
+          parts.push(`<div class="nothing-found">${esc(t("nothing_found"))}</div>`);
+        }
+        parts.push(`<div class="lower-ad">${squareHtml()}</div>`);
+      }
     } else {
       parts.push(`<button class="ext-back" data-ext-back type="button">‹ ${esc(t("ext_back"))}</button>`);
       if (ext.items.length) {
@@ -373,21 +378,41 @@
 
   // ----- گیت VPN: تا وقتی VPN/پروکسی روشن است، هیچ نتیجه‌ای نشان داده نمی‌شود -----
   let vpnTimer = null;
+  function hideVpnGate() {
+    $("vpn-gate").hidden = true;
+    $("vpn-note").hidden = true;
+    if (vpnTimer) { clearInterval(vpnTimer); vpnTimer = null; }
+  }
+  function afterAccessOk() {
+    hideVpnGate();
+    loadCounts();
+    if (S.view === "home") showHome();
+  }
   function showVpnGate() {
     $("vpn-msg").textContent = t("vpn_msg");
+    $("vpn-retry").textContent = t("vpn_retry");
+    $("vpn-reload").textContent = t("vpn_reload");
     $("vpn-gate").hidden = false;
     if (vpnTimer) return;
     vpnTimer = setInterval(async () => {
-      try {
-        await api.counts();
-        clearInterval(vpnTimer);
-        vpnTimer = null;
-        $("vpn-gate").hidden = true;
-        loadCounts();
-        if (S.view === "home") showHome();
-      } catch (_) { /* هنوز VPN روشن است؛ دوباره بررسی می‌شود */ }
+      try { await api.counts(); afterAccessOk(); } catch (_) { /* هنوز VPN روشن است */ }
     }, 4000);
   }
+  async function vpnRetry() {
+    const btn = $("vpn-retry");
+    btn.disabled = true;
+    try {
+      await api.counts();
+      afterAccessOk();
+    } catch (_) {
+      $("vpn-note").textContent = t("vpn_still");
+      $("vpn-note").hidden = false;
+    } finally {
+      btn.disabled = false;
+    }
+  }
+  $("vpn-retry").onclick = vpnRetry;
+  $("vpn-reload").onclick = () => location.reload();
   window.addEventListener("vpn-block", showVpnGate);
 
   // ----- رویدادها -----
