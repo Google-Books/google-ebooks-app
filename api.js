@@ -63,5 +63,6 @@ window.api = (function () {
     covers: (ids) => call("/covers", { ids: ids.join(",") }),
     topics: () => call("/topics"),
     details: (id, lang) => call("/details", { id, lang }),
+    book: (id) => call("/book", { id }),
   };
 })();
