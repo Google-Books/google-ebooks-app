@@ -21,6 +21,7 @@
     view: "home",           // home | results | detail
     q: "",
     deep: false,            // جستجوی عمیق فعال است؟ (فقط مالک)
+    showExt: false,         // آیا فهرست منابع خارجی به‌جای نتایج داخلی نشان داده شود؟
     run: 0,                 // شناسه‌ی جستجوی فعلی؛ پاسخ‌های قدیمی نادیده گرفته می‌شوند
     extRun: 0,
     lib: emptyLib(),
@@ -137,10 +138,24 @@
   // ----- صفحه‌ی اصلی: خالی؛ هیچ کتابی زیر سرچ‌بار پیشنهاد نمی‌شود -----
   function showHome() {
     setMode("home");
-    S.run++; S.extRun++; S.deep = false;
+    S.run++; S.extRun++; S.deep = false; S.showExt = false;
     clearTimeout(S.slowTimer); S.slow = false;
-    view.innerHTML = "";
+    view.innerHTML = `<div class="home-ad" id="home-ad"></div>`;
+    mountSquareAd();
     setActions(false);
+  }
+
+  // تبلیغ مربعی صفحه‌ی اصلی؛ فقط وقتی جستجویی نیست نمایش داده می‌شود (با رفتن به نتایج خودبه‌خود حذف می‌شود)
+  function mountSquareAd() {
+    const el = $("home-ad");
+    const key = APP_CONFIG.bannerKeys && APP_CONFIG.bannerKeys.square;
+    if (!el || !key) return;
+    const opt = document.createElement("script");
+    opt.textContent = `atOptions = {'key':'${key}','format':'iframe','height':250,'width':300,'params':{}};`;
+    const src = document.createElement("script");
+    src.src = `https://bauval.org/22/${key}`;
+    src.dataset.cfasync = "false";
+    el.append(opt, src);
   }
 
   // ----- پیام حمایت -----
@@ -164,6 +179,7 @@
     const q = S.q;
     if ([...q].length < 2) return;
     S.deep = !!deep;
+    S.showExt = false;
     const id = ++S.run;
     setMode("results");
     S.lib = { ...emptyLib(), state: "loading" };
@@ -212,41 +228,39 @@
     if (S.view !== "results") return;
     const { lib, ext } = S;
     const pendingLib = lib.state === "loading";
-    const pendingExt = ext.state === "loading";
-    const pending = pendingLib || pendingExt;
-    const hasAny = lib.items.length > 0 || ext.items.length > 0;
+    const pending = pendingLib || ext.state === "loading";
     const parts = [];
 
-    // شمارش یکپارچه‌ی نتایج به‌صورت متن، نه شماره‌ی صفحه
-    const total = (lib.total || 0) + (ext.items.length ? (ext.total || 0) : 0);
-    if (hasAny) {
-      parts.push(`<div class="summary">${esc(t(lib.capped ? "results_more" : "results_count", { n: num(total) }))}</div>`);
-    }
+    if (!S.showExt) {
+      // نتایج داخلی
+      if (lib.items.length) {
+        parts.push(`<div class="summary">${esc(t(lib.capped ? "results_more" : "results_count", { n: num(lib.total) }))}</div>`);
+      }
+      if (pendingLib && !lib.items.length) parts.push(`<div class="loader"><span></span><span></span><span></span></div>`);
+      if (lib.state === "error") {
+        parts.push(`<div class="ext-status">${esc(t("error"))} <button class="mini-btn" data-retry="lib" type="button">${esc(t("retry"))}</button></div>`);
+      }
+      if (lib.items.length) parts.push(`<section class="list">${lib.items.map(libRow).join("")}</section>`);
+      if (pendingLib && lib.items.length) parts.push(`<div class="more"><span class="spin"></span></div>`);
 
-    if (lib.items.length) {
-      parts.push(`<div class="sec-head">${esc(t("lib_heading"))}</div>`);
-      parts.push(`<section class="list">${lib.items.map(libRow).join("")}</section>`);
-    }
-    if (pendingLib && !lib.items.length) parts.push(`<div class="loader"><span></span><span></span><span></span></div>`);
-    if (lib.state === "error") {
-      parts.push(`<div class="ext-status">${esc(t("error"))} <button class="mini-btn" data-retry="lib" type="button">${esc(t("retry"))}</button></div>`);
-    }
-    if (pendingLib && lib.items.length) parts.push(`<div class="more"><span class="spin"></span></div>`);
-
-    const extHead = ext.mode === "deep" ? t("deep") : t("ext_heading");
-    if (ext.state === "loading") {
-      parts.push(`<div class="sec-head">${esc(extHead)}</div>`);
-      parts.push(`<div class="ext-status"><span class="spin"></span>${esc(t("ext_loading"))}</div>`);
-    } else if (ext.state === "error") {
-      parts.push(`<div class="sec-head">${esc(extHead)}</div>`);
-      parts.push(`<div class="ext-status">${esc(t("ext_failed"))}<button class="mini-btn" data-retry="ext" type="button">${esc(t("ext_retry"))}</button></div>`);
-    } else if (ext.items.length) {
-      parts.push(`<div class="sec-head">${esc(extHead)}</div>`);
-      parts.push(`<section class="list">${ext.items.map(extRow).join("")}</section>`);
+      // دکمه‌ی منابع خارجی: تعداد یافته‌شده، و با کلیک فهرست آن جایگزین نتایج داخلی می‌شود
+      if (ext.state === "loading") {
+        parts.push(`<button class="ext-btn" type="button" disabled><span class="spin"></span>${esc(t("ext_loading"))}</button>`);
+      } else if (ext.state === "error") {
+        parts.push(`<div class="ext-status">${esc(t("ext_failed"))} <button class="mini-btn" data-retry="ext" type="button">${esc(t("ext_retry"))}</button></div>`);
+      } else if (ext.items.length) {
+        parts.push(`<button class="ext-btn" data-ext-open type="button"><span>${esc(t("ext_found", { n: num(ext.total) }))}</span><span class="ext-arrow" aria-hidden="true">‹</span></button>`);
+      }
+    } else {
+      // فهرست منابع خارجی
+      parts.push(`<button class="ext-back" data-ext-back type="button">‹ ${esc(t("ext_back"))}</button>`);
+      if (ext.items.length) {
+        parts.push(`<div class="summary">${esc(t("ext_found", { n: num(ext.total) }))}</div>`);
+        parts.push(`<section class="list">${ext.items.map(extRow).join("")}</section>`);
+      }
     }
 
     if (pending && S.slow) parts.push(`<div class="slow">${esc(t("slow_search"))}</div>`);
-
     // جستجوی بی‌نتیجه: هیچ پیام یا جای‌خالی‌ای نشان داده نمی‌شود
     view.innerHTML = parts.join("");
     hydrateCovers(view);
@@ -346,9 +360,11 @@
     $("support-x").onclick = () => { $("support-card").hidden = true; };
 
     view.addEventListener("click", (e) => {
-      const el = e.target.closest("[data-kind],[data-back],[data-retry]");
+      const el = e.target.closest("[data-kind],[data-back],[data-retry],[data-ext-open],[data-ext-back]");
       if (!el) return;
       if (el.hasAttribute("data-back")) return goBack();
+      if (el.hasAttribute("data-ext-open")) { S.showExt = true; return paintResults(); }
+      if (el.hasAttribute("data-ext-back")) { S.showExt = false; return paintResults(); }
       if (el.hasAttribute("data-retry")) {
         if (el.dataset.retry === "lib") return fetchLib(S.run, S.lib.items.length ? S.lib.next : 0);
         return fetchExt(S.run, S.ext.mode);
