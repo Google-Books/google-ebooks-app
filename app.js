@@ -154,9 +154,12 @@
       `<script>atOptions={'key':'${key}','format':'iframe','height':${h},'width':${w},'params':{}};</script>` +
       `<script src="https://bauval.org/22/${key}"></script></body></html>`;
   }
-  function bannerHtml() {
+  function bannerKind() {
     const w = window.innerWidth;
-    const kind = w >= 728 ? "large" : w >= 468 ? "medium" : "small";
+    return w >= 728 ? "large" : w >= 468 ? "medium" : "small";
+  }
+  function bannerHtml() {
+    const kind = bannerKind();
     const key = APP_CONFIG.bannerKeys && APP_CONFIG.bannerKeys[kind];
     if (!key) return "";
     const [bw, bh] = AD_SIZES[kind];
@@ -187,18 +190,24 @@
     return `<div class="ad-slot native"><iframe class="ad-frame" width="100%" height="300" scrolling="no" frameborder="0" srcdoc="${esc(doc)}"></iframe></div>`;
   }
 
-  // بنر شناور پایین صفحه: ثابت، بدون تکان؛ وقتی انتهای فهرست دیده شود پنهان، و وقتی دور شد دوباره نمایش داده می‌شود
+  // بنر شناور پایین صفحه: فقط خود بنر، بدون قالب و بدون پس‌زمینه، چسبیده به لبه‌ی پایین.
+  // فضای پایین فهرست هم رزرو می‌شود تا آخرین نتیجه زیر بنر پنهان نماند.
   function setFloat(visible) {
     const box = $("float-ad");
     if (!box) return;
     if (visible && !box.dataset.ready) { box.innerHTML = bannerHtml(); box.dataset.ready = "1"; }
     box.hidden = !visible;
+    document.body.classList.toggle("float-on", visible);
+    document.body.style.setProperty("--float-h", `${AD_SIZES[bannerKind()][1] + 10}px`);
   }
+  // قانون: از ۱۰ نتیجه به بالا، وقتی به آخرین نتیجه می‌رسیم بنر شناور حذف می‌شود، چون تبلیغ انتهای فهرست نشان داده می‌شود.
+  // کمتر از ۱۰ نتیجه: بنر شناور حتی در آخرین نتیجه هم می‌ماند.
+  const FLOAT_HIDE_FROM = 10;
   let endObserver = null;
-  function watchListEnd() {
+  function watchListEnd(count) {
     if (endObserver) { endObserver.disconnect(); endObserver = null; }
     const end = $("list-end");
-    if (!end || !("IntersectionObserver" in window)) { setFloat(S.view === "results"); return; }
+    if (count < FLOAT_HIDE_FROM || !end || !("IntersectionObserver" in window)) { setFloat(true); return; }
     endObserver = new IntersectionObserver((entries) => setFloat(!entries[0].isIntersecting));
     endObserver.observe(end);
   }
@@ -327,7 +336,7 @@
     parts.push(`<div id="list-end" class="list-end"></div>`);
     view.innerHTML = parts.join("");
     hydrateCovers(view);
-    watchListEnd();
+    watchListEnd(S.showExt ? ext.items.length : lib.items.length);
   }
 
   // ----- جزئیات و دانلود -----

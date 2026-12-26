@@ -308,15 +308,15 @@ body.detail-mode .view { padding-top:18px; }
 .detail { width:100%; }
 .rt, .ra { overflow-wrap:anywhere; word-break:break-word; }
 
-/* ----- پیشنهاد قالب جستجو ----- */
-.suggest { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 2px 0; }
+/* ----- پیشنهاد قالب جستجو: یک ردیف افقی و جمع‌وجور با اسکرول افقی، تا صفحه را نگیرد ----- */
+.suggest { display:flex; flex-wrap:nowrap; gap:6px; margin:8px 2px 0; direction:rtl; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+.suggest::-webkit-scrollbar { display:none; }
 .suggest[hidden] { display:none !important; }
 .sg-chip {
-  min-height:42px; padding:8px 12px; border-radius:14px; border:1px solid var(--line); background:var(--surface);
-  color:var(--soft-ink); font-size:13px; font-weight:700; text-align:start; overflow-wrap:anywhere; line-height:1.5;
+  flex:0 0 auto; height:30px; padding:0 12px; border-radius:999px; border:1px solid var(--line); background:var(--surface);
+  color:var(--soft-ink); font-size:12px; font-weight:700; line-height:28px; white-space:nowrap;
 }
-.sg-chip:active { transform:scale(.98); }
-.suggest .sg-chip:last-child:nth-child(odd) { grid-column:1 / -1; }
+.sg-chip:active { transform:scale(.97); }
 
 /* ----- گیت VPN: صفحه‌ی کامل پیام، بدون هیچ داده‌ای ----- */
 .vpn-gate {
@@ -330,10 +330,12 @@ body.detail-mode .view { padding-top:18px; }
 .nothing-found { text-align:center; margin:14vh 16px 0; font-size:15px; font-weight:800; color:var(--muted); line-height:1.8; }
 .nothing-found + .lower-ad { margin-top:14px; }
 
-/* ----- بنر شناور پایین صفحه: ثابت، ارتفاع ثابت (بدون تکان) ----- */
-.float-ad { position:fixed; left:0; right:0; bottom:0; z-index:30; height:96px; display:flex; align-items:center; justify-content:center; background:var(--surface); border-top:1px solid var(--line); box-shadow:0 -10px 24px -18px var(--shadow); }
+/* ----- بنر شناور پایین صفحه: بدون قالب، بدون پس‌زمینه و بدون خط؛ فقط خود بنر چسبیده به لبه‌ی پایین ----- */
+.float-ad { position:fixed; left:0; right:0; bottom:0; z-index:30; display:flex; justify-content:center; pointer-events:none; }
 .float-ad[hidden] { display:none !important; }
+.float-ad .ad-slot { margin:0; pointer-events:auto; }
 .float-ad .ad-frame { display:block; }
+body.float-on { padding-bottom:var(--float-h, 60px); }
 .list-end { height:1px; }
 .lower-end { display:flex; justify-content:center; margin-top:14px; }
 .ad-slot.native { margin:14px 0; }
