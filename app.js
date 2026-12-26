@@ -1,11 +1,13 @@
-// Google eBooks — منطق برنامه (نسخه‌ی ۲).
-// جستجوی داخلی سریع اول می‌آید؛ منابع خارجی زیر آن با همان جستجو و بدون دکمه‌ی جداگانه اضافه می‌شوند.
+// Google eBooks — منطق برنامه (نسخه‌ی ۳).
+// جستجوی داخلی سریع اول می‌آید و منابع خارجی زیر آن. جستجوی عمیق فقط برای مالک فعال است.
 (function () {
   const $ = (id) => document.getElementById(id);
   const tg = window.Telegram && Telegram.WebApp;
   const view = $("view");
   const THEMES = ["book", "mono", "night", "ocean", "graphite"];
-  const SLOW_MS = 1200;
+  const SLOW_MS = 1200;          // بعد از این مدت، پیام «کمی طول کشید» نمایش داده می‌شود
+  const COUNT_IDLE_MS = 1500;    // جستجوی تایپی وقتی شمرده می‌شود که کاربر این مدت مکث کرده باشد
+  const SUPPORT_EVERY = 6;       // هر ششمین جستجوی جدید، پیام حمایت
   const LOCALE = { en: "en-US", fa: "fa-IR", prs: "fa-AF", ps: "ps-AF", ur: "ur-PK", hi: "hi-IN", bn: "bn-BD",
     zh: "zh-CN", ar: "ar", ru: "ru-RU", es: "es-ES", pt: "pt-BR", fr: "fr-FR", de: "de-DE", ja: "ja-JP",
     ml: "ml-IN", he: "he-IL" };
@@ -16,18 +18,23 @@
   const S = {
     lang: localStorage.getItem("lang") || APP_CONFIG.defaultLang || "en",
     theme: localStorage.getItem("theme") || "book",
-    view: "home",          // home | results | detail
+    view: "home",           // home | results | detail
     q: "",
-    run: 0,                // شناسه‌ی جستجوی فعلی؛ پاسخ‌های قدیمی نادیده گرفته می‌شوند
-    extRun: 0,             // شناسه‌ی درخواست منابع خارجی (عادی یا عمیق)
+    deep: false,            // جستجوی عمیق فعال است؟ (فقط مالک)
+    run: 0,                 // شناسه‌ی جستجوی فعلی؛ پاسخ‌های قدیمی نادیده گرفته می‌شوند
+    extRun: 0,
     lib: emptyLib(),
     ext: emptyExt("external"),
     total: null,
+    deepAllowed: false,
     paying: false,
     slow: false,
     slowTimer: null,
     debounce: null,
-    detail: null,          // آخرین صفحه‌ی جزئیات (برای بازسازی هنگام تغییر زبان)
+    countTimer: null,
+    lastCountedQ: "",
+    searchCount: Number(localStorage.getItem("search_count") || 0),
+    detail: null,           // آخرین صفحه‌ی جزئیات (برای بازسازی هنگام تغییر زبان)
     savedScroll: 0,
   };
   const coverCache = new Map();   // شناسه‌ی کتاب → آدرس کاور | null
@@ -51,15 +58,16 @@
     return hit ? hit.name : (code || "");
   };
 
+  // ----- پیوندها: همه‌ی دکمه‌های حمایت به همان واکنش دکمه‌ی حمایت داخل ربات می‌روند -----
   function openLink(url, closeAfter) {
     if (!url) return;
     if (tg && tg.openTelegramLink && url.startsWith("https://t.me/")) tg.openTelegramLink(url);
     else window.open(url, "_blank");
     if (closeAfter && tg && tg.close) setTimeout(() => tg.close(), 250);
   }
-  function requestSubscribe() {
-    try { if (tg && tg.sendData) { tg.sendData("subscribe"); return; } } catch (_) {}
-    openLink(APP_CONFIG.subscribeLink);
+  function supportUrl() {
+    const bot = String(APP_CONFIG.botUsername || "").replace(/^@/, "");
+    return `https://t.me/${bot}?start=donate`;
   }
 
   // ----- نمایش عمومی -----
@@ -71,14 +79,20 @@
     $("go").setAttribute("aria-label", t("search_placeholder"));
     $("donate-top-t").textContent = t("donate_btn");
     $("btn-deep-t").textContent = t("deep");
-    $("deep-badge").textContent = S.paying ? "" : "🔒";
-    ["home", "search", "support", "donate"].forEach((k) => { $("nav-t-" + k).textContent = t("nav_" + k); });
     renderTotal();
   }
   function renderTotal() {
     $("total-pill").innerHTML = S.total == null ? "…" : t("total_books", { n: `<b>${esc(num(S.total))}</b>` });
   }
-  function setActions(show) { $("actions").hidden = !show; }
+  function setActions(show) {
+    $("actions").hidden = !(show && S.deepAllowed);
+    $("btn-deep").classList.toggle("deep-on", S.deep);
+  }
+  function setMode(name) {
+    S.view = name;
+    document.body.classList.toggle("detail-mode", name === "detail");
+    if (name === "detail") $("support-card").hidden = true;
+  }
 
   // ----- کاور و کارت‌ها -----
   function coverBox(b) {
@@ -115,48 +129,58 @@
   }
 
   function errorBox(retry) {
-    view.innerHTML = `<button class="back" data-back type="button">‹ ${esc(t("back"))}</button>` +
-      `<div class="empty"><p>${esc(t("error"))}</p><button class="primary-btn" id="retry" type="button">${esc(t("retry"))}</button></div>`;
+    setMode("results");
+    view.innerHTML = `<div class="empty"><p>${esc(t("error"))}</p><button class="primary-btn" id="retry" type="button">${esc(t("retry"))}</button></div>`;
     $("retry").onclick = retry;
   }
 
-  // ----- صفحه‌ی اصلی: کتاب‌های پیشنهادی -----
+  // ----- صفحه‌ی اصلی: خالی؛ هیچ کتابی زیر سرچ‌بار پیشنهاد نمی‌شود -----
   function showHome() {
-    S.view = "home";
-    S.run++; S.extRun++;
+    setMode("home");
+    S.run++; S.extRun++; S.deep = false;
     clearTimeout(S.slowTimer); S.slow = false;
-    view.innerHTML = `<div class="skel-wrap"><div class="skel"></div><div class="skel"></div></div>`;
-    api.topics().then((d) => {
-      if (S.view !== "home") return;
-      const books = d.books || [];
-      view.innerHTML = books.length
-        ? `<div class="sec-head">${esc(t("lib_heading"))}</div><section class="list">${books.map(libRow).join("")}</section>`
-        : `<div class="empty"><div class="big-ico">📚</div><p>${esc(t("topics_empty"))}</p></div>`;
-      hydrateCovers(view);
-    }).catch(() => { if (S.view === "home") errorBox(showHome); });
+    view.innerHTML = "";
+    setActions(false);
+  }
+
+  // ----- پیام حمایت -----
+  function showSupportCard() {
+    $("support-msg").textContent = t("support_msg");
+    $("support-go").textContent = t("support_btn");
+    $("support-card").hidden = false;
+  }
+
+  // شمارش جستجوهای جدید: هر ششمین جستجو پیام حمایت می‌آورد
+  function countIfNew() {
+    if ([...S.q].length < 2 || S.q === S.lastCountedQ) return;
+    S.lastCountedQ = S.q;
+    S.searchCount += 1;
+    localStorage.setItem("search_count", String(S.searchCount));
+    if (S.searchCount % SUPPORT_EVERY === 0) showSupportCard();
   }
 
   // ----- جستجو -----
-  function startSearch() {
+  function startSearch(deep) {
     const q = S.q;
     if ([...q].length < 2) return;
+    S.deep = !!deep;
     const id = ++S.run;
-    S.view = "results";
+    setMode("results");
     S.lib = { ...emptyLib(), state: "loading" };
-    S.ext = { ...emptyExt("external"), state: "loading" };
+    S.ext = { ...emptyExt(S.deep ? "deep" : "external"), state: "loading" };
     S.slow = false;
     clearTimeout(S.slowTimer);
     S.slowTimer = setTimeout(() => { if (id === S.run) { S.slow = true; paintResults(); } }, SLOW_MS);
     setActions(true);
     paintResults();
     fetchLib(id, 0);
-    fetchExt(id, "external");
+    fetchExt(id, S.deep ? "deep" : "external");
   }
 
   async function fetchLib(id, offset) {
     if (offset) { S.lib.state = "loading"; paintResults(); }
     try {
-      const d = await api.search(S.q, S.lang, offset);
+      const d = await api.search(S.q, S.lang, offset, S.deep ? "deep" : "");
       if (id !== S.run) return;
       S.lib = {
         items: offset ? S.lib.items.concat(d.items || []) : (d.items || []),
@@ -179,21 +203,9 @@
       S.ext = { items: d.items || [], total: d.total || 0, state: "done", mode };
     } catch (e) {
       if (id !== S.run || rid !== S.extRun) return;
-      S.ext = { items: [], total: 0, state: e && e.status === 403 ? "locked" : "error", mode };
+      S.ext = { items: [], total: 0, state: "error", mode };
     }
     paintResults();
-  }
-
-  function runDeep() {
-    if ([...S.q].length < 2) return;
-    if (S.view !== "results") startSearch();
-    if (!S.paying) {
-      S.extRun++;
-      S.ext = { items: [], total: 0, state: "locked", mode: "deep" };
-      paintResults();
-      return;
-    }
-    fetchExt(S.run, "deep");
   }
 
   function paintResults() {
@@ -228,9 +240,6 @@
     } else if (ext.state === "error") {
       parts.push(`<div class="sec-head">${esc(extHead)}</div>`);
       parts.push(`<div class="ext-status">${esc(t("ext_failed"))}<button class="mini-btn" data-retry="ext" type="button">${esc(t("ext_retry"))}</button></div>`);
-    } else if (ext.state === "locked") {
-      parts.push(`<div class="sec-head">${esc(extHead)}</div>`);
-      parts.push(`<div class="locked"><p>${esc(t("deep_only"))}</p><button class="primary-btn" data-sub type="button">${esc(t("subscribe"))}</button></div>`);
     } else if (ext.items.length) {
       parts.push(`<div class="sec-head">${esc(extHead)}</div>`);
       parts.push(`<section class="list">${ext.items.map(extRow).join("")}</section>`);
@@ -238,12 +247,7 @@
 
     if (pending && S.slow) parts.push(`<div class="slow">${esc(t("slow_search"))}</div>`);
 
-    const libDone = lib.state === "done" || lib.state === "error";
-    const extDone = ext.state === "done" || ext.state === "error" || ext.state === "locked";
-    if (!hasAny && !pending && libDone && extDone) {
-      parts.push(`<div class="empty"><div class="big-ico">🔎</div><p>${esc(t("no_results"))}</p></div>`);
-    }
-
+    // جستجوی بی‌نتیجه: هیچ پیام یا جای‌خالی‌ای نشان داده نمی‌شود
     view.innerHTML = parts.join("");
     hydrateCovers(view);
   }
@@ -253,7 +257,7 @@
     `<div class="fact"><span>${esc(label)}</span><b>${esc(value || "—")}</b></div>`;
 
   function renderDetail(detail) {
-    S.view = "detail";
+    setMode("detail");
     S.detail = detail;
     const b = detail.data;
     const ext = detail.kind === "ext";
@@ -277,7 +281,7 @@
 
   async function openBook(id) {
     if (S.view === "results" || S.view === "home") S.savedScroll = window.scrollY;
-    S.view = "detail";
+    setMode("detail");
     view.innerHTML = `<div class="skel-wrap"><div class="skel detail-skel"></div></div>`;
     try {
       const b = await api.book(id);
@@ -297,7 +301,7 @@
 
   function goBack() {
     if (S.q && [...S.q].length >= 2 && S.lib.state !== "idle") {
-      S.view = "results";
+      setMode("results");
       paintResults();
       window.scrollTo(0, S.savedScroll || 0);
     } else {
@@ -310,27 +314,41 @@
     S.q = $("q").value.trim();
     $("clear").hidden = !S.q;
     clearTimeout(S.debounce);
-    if (!S.q) { setActions(false); showHome(); return; }
+    clearTimeout(S.countTimer);
+    if (!S.q) { showHome(); return; }
     setActions([...S.q].length >= 2);
     if ([...S.q].length < (APP_CONFIG.minQueryChars || 3)) return;
-    S.debounce = setTimeout(startSearch, APP_CONFIG.debounceMs || 250);
+    S.debounce = setTimeout(() => startSearch(false), APP_CONFIG.debounceMs || 250);
+    S.countTimer = setTimeout(countIfNew, COUNT_IDLE_MS);
+  }
+
+  function submitSearch() {
+    clearTimeout(S.debounce);
+    clearTimeout(S.countTimer);
+    countIfNew();
+    startSearch(false);
+    $("q").blur();
   }
 
   function bindEvents() {
     $("q").addEventListener("input", onQueryInput);
     $("q").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") { e.preventDefault(); clearTimeout(S.debounce); startSearch(); }
+      if (e.key === "Enter") { e.preventDefault(); if (S.q) submitSearch(); }
     });
-    $("go").onclick = () => { clearTimeout(S.debounce); startSearch(); $("q").blur(); };
-    $("clear").onclick = () => { $("q").value = ""; onQueryInput(); $("q").focus(); };
-    $("btn-deep").onclick = runDeep;
-    $("donate-top").onclick = () => openLink(APP_CONFIG.donateLink);
+    $("go").onclick = () => { if (S.q) submitSearch(); };
+    $("clear").onclick = () => { $("q").value = ""; S.q = ""; onQueryInput(); $("q").focus(); };
+    $("btn-deep").onclick = () => {
+      if (!S.deepAllowed || [...S.q].length < 2) return;
+      startSearch(true);
+    };
+    $("donate-top").onclick = () => openLink(supportUrl(), true);
+    $("support-go").onclick = () => openLink(supportUrl(), true);
+    $("support-x").onclick = () => { $("support-card").hidden = true; };
 
     view.addEventListener("click", (e) => {
-      const el = e.target.closest("[data-kind],[data-back],[data-retry],[data-sub]");
+      const el = e.target.closest("[data-kind],[data-back],[data-retry]");
       if (!el) return;
       if (el.hasAttribute("data-back")) return goBack();
-      if (el.hasAttribute("data-sub")) return requestSubscribe();
       if (el.hasAttribute("data-retry")) {
         if (el.dataset.retry === "lib") return fetchLib(S.run, S.lib.items.length ? S.lib.next : 0);
         return fetchExt(S.run, S.ext.mode);
@@ -344,14 +362,6 @@
       if (S.view !== "results" || !S.lib.next || S.lib.state === "loading") return;
       if (innerHeight + scrollY > document.body.offsetHeight - 700) fetchLib(S.run, S.lib.next);
     }, { passive: true });
-
-    $("nav-home").onclick = () => {
-      $("q").value = ""; S.q = ""; $("clear").hidden = true; setActions(false);
-      showHome(); window.scrollTo({ top: 0, behavior: "smooth" });
-    };
-    $("nav-search").onclick = () => { window.scrollTo({ top: 0, behavior: "smooth" }); $("q").focus(); };
-    $("nav-support").onclick = () => openLink(APP_CONFIG.supportLink);
-    $("nav-donate").onclick = () => openLink(APP_CONFIG.donateLink);
 
     $("lang").addEventListener("change", (e) => {
       S.lang = e.target.value; localStorage.setItem("lang", S.lang); applyAll();
@@ -374,8 +384,10 @@
   function loadCounts() {
     api.counts().then((d) => {
       S.paying = !!d.paying;
+      S.deepAllowed = !!d.deep_allowed;
       S.total = d.total ?? null;
       applyAll();
+      setActions([...S.q].length >= 2);
     }).catch(() => { S.total = null; renderTotal(); });
   }
 
@@ -385,5 +397,4 @@
   bindEvents();
   loadCounts();
   showHome();
-  try { if (window.ads && ads.mountBanner) ads.mountBanner($("float-ad"), "small"); } catch (_) {}
 })();

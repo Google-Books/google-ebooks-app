@@ -1,8 +1,9 @@
-# Google eBooks — Mini App (نسخه‌ی ۲)
+# Google eBooks — Mini App (نسخه‌ی ۳)
 
 فایل‌ها همه در ریشه‌ی مخزن هستند:
-index.html, app.css, app.js, api.js, config.js, i18n.js, i18n_v2.js, picker.js, ads.js
+index.html, app.css, app.js, api.js, config.js, i18n.js, i18n_v2.js, i18n_v3.js, picker.js, ads.js
 
 تنظیمات مهم در config.js: apiBase، botUsername و subscribeLink.
-ترجمه‌های نسخه‌ی ۲ در i18n_v2.js است (روی i18n.js ادغام می‌شود).
+ترجمه‌ها روی هم ادغام می‌شوند: i18n.js ← i18n_v2.js ← i18n_v3.js.
+تبلیغ بنری فعلاً غیرفعال است (ads.js بارگذاری می‌شود ولی نمایش داده نمی‌شود).
 آدرس GitHub Pages: https://<username>.github.io/<repo>/
