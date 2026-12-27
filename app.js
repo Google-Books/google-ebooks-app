@@ -37,6 +37,7 @@
     searchCount: Number(localStorage.getItem("search_count") || 0),
     detail: null,           // آخرین صفحه‌ی جزئیات (برای بازسازی هنگام تغییر زبان)
     savedScroll: 0,
+    homeAdShown: false,
   };
   const coverCache = new Map();   // شناسه‌ی کتاب → آدرس کاور | null
   const coverAsked = new Set();
@@ -94,7 +95,7 @@
     S.view = name;
     document.body.classList.toggle("detail-mode", name === "detail");
     if (name === "detail") $("support-card").hidden = true;
-    if (name !== "results") { setFloat(false); if (endObserver) { endObserver.disconnect(); endObserver = null; } }
+    setFloat(name === "results");
   }
 
   // ----- کاور و کارت‌ها -----
@@ -142,7 +143,9 @@
     setMode("home");
     S.run++; S.extRun++; S.deep = false; S.showExt = false;
     clearTimeout(S.slowTimer); S.slow = false;
-    view.innerHTML = `<div class="home-ad">${squareHtml()}</div>`;
+    const showAd = !S.homeAdShown;
+    S.homeAdShown = true;
+    view.innerHTML = showAd ? `<div class="home-ad">${squareHtml()}</div>` : "";
     setFloat(false);
     setActions(false);
   }
@@ -178,9 +181,7 @@
   // بنر انتهای فهرست: بیش از ۲۰ نتیجه → native؛ ۱۰ تا ۲۰ → مربعی؛ کمتر از ۱۰ → هیچ
   function endAdHtml(count, complete) {
     if (!complete) return "";
-    if (count > 20) return nativeHtml();
-    if (count >= 10) return `<div class="lower-end">${squareHtml()}</div>`;
-    return "";
+    return count > 10 ? nativeHtml() : "";
   }
   function nativeHtml() {
     const src = APP_CONFIG.nativeSrc, id = APP_CONFIG.nativeContainerId;
@@ -321,7 +322,6 @@
         if (ext.state !== "loading" && !ext.items.length) {
           parts.push(`<div class="nothing-found">${esc(t("nothing_found"))}</div>`);
         }
-        parts.push(`<div class="lower-ad">${squareHtml()}</div>`);
       }
     } else {
       parts.push(`<button class="ext-back" data-ext-back type="button">‹ ${esc(t("ext_back"))}</button>`);
@@ -336,7 +336,6 @@
     parts.push(`<div id="list-end" class="list-end"></div>`);
     view.innerHTML = parts.join("");
     hydrateCovers(view);
-    watchListEnd(S.showExt ? ext.items.length : lib.items.length);
   }
 
   // ----- جزئیات و دانلود -----
@@ -361,9 +360,11 @@
           fact(t("lang_label"), langName(b.language)) +
         `</div>` +
         `<button class="dl-btn" id="dl" type="button" ${canDownload ? "" : "disabled"}>${esc(t("download_book"))}</button>` +
-        `<div class="detail-ad">${squareHtml()}</div>` +
+        `<a id="smart-link" class="smart-link" href="#">${esc(t("smart_label"))}</a>` +
+        `<div id="dl-status" class="dl-status" hidden><span class="dots"><i></i><i></i><i></i></span><span id="dl-text"></span></div>` +
       `</div>`;
-    $("dl").onclick = () => (ext ? openLink(b.bot_link) : openLink(b.download_url));
+    $("smart-link").onclick = (e) => { e.preventDefault(); openLink(APP_CONFIG.smartLinkUrl); };
+    $("dl").onclick = () => startDownload(b, ext);
     mountSocialBar();
     hydrateCovers(view);
   }
@@ -377,6 +378,24 @@
     el.setAttribute("data-cfasync", "false");
     el.src = src;
     document.body.appendChild(el);
+  }
+
+  // دانلود: صفحه به سمت لینک اسمارت می‌رود، متن زیرش دیده می‌شود، چند ثانیه صبر، بعد کتاب یا لینک باز می‌شود
+  let downloading = false;
+  function startDownload(b, ext) {
+    if (downloading) return;
+    downloading = true;
+    const btn = $("dl");
+    btn.disabled = true;
+    $("dl-text").textContent = t(ext ? "dl_sending" : "dl_going");
+    $("dl-status").hidden = false;
+    $("smart-link").scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(() => {
+      openLink(ext ? b.bot_link : b.download_url);
+      btn.disabled = false;
+      $("dl-status").hidden = true;
+      downloading = false;
+    }, 2000);
   }
 
   async function openBook(id) {
