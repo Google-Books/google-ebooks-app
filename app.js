@@ -421,13 +421,13 @@
     clearTimeout(suggestTimer);
     const q = S.q;
     if ([...q].length < 2) { renderSuggest([]); return; }
-    suggestTimer = setTimeout(async () => {
+    suggestTimer = setTimeout(async () => {  // تأخیر بیشتر: هر کلیدزدن درخواست نمی‌فرستد
       const seq = ++suggestSeq;
       try {
         const d = await api.suggest(q, S.lang);
         if (seq === suggestSeq && q === S.q) renderSuggest(d.items || []);
       } catch (_) { renderSuggest([]); }
-    }, 300);
+    }, 600);
   }
 
   // ----- گیت VPN: تا وقتی VPN/پروکسی روشن است، هیچ نتیجه‌ای نشان داده نمی‌شود -----
@@ -479,7 +479,7 @@
     requestSuggest();
     setActions([...S.q].length >= 2);
     if ([...S.q].length < (APP_CONFIG.minQueryChars || 3)) return;
-    S.debounce = setTimeout(() => startSearch(false), APP_CONFIG.debounceMs || 250);
+    S.debounce = setTimeout(() => startSearch(false), APP_CONFIG.debounceMs || 450);
     S.countTimer = setTimeout(countIfNew, COUNT_IDLE_MS);
   }
 
