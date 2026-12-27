@@ -230,12 +230,24 @@
   }
 
   // ----- جستجو -----
+  // کنترلرهای درخواست‌های در حال اجرا؛ با جستجوی جدید لغو می‌شوند (پاسخ قدیمی نمایش داده نمی‌شود)
+  let libAbort = null, extAbort = null, sugAbort = null, pollTimer = null;
+  function abortSearchRequests() {
+    clearTimeout(pollTimer);  // تایمر پولینگ زمان‌بندی‌شده‌ی جستجوی قبلی هم لغو شود
+    pollTimer = null;
+    if (libAbort) libAbort.abort();
+    if (extAbort) extAbort.abort();
+    libAbort = null;
+    extAbort = null;
+  }
+
   function startSearch(deep) {
     const q = S.q;
     if ([...q].length < 2) return;
     S.deep = !!deep;
     S.showExt = false;
     const id = ++S.run;
+    abortSearchRequests();  // بعد از افزایش S.run: پاسخ‌های قدیمی دیگر «جاری» نیستند
     setMode("results");
     S.lib = { ...emptyLib(), state: "loading" };
     S.ext = { ...emptyExt(S.deep ? "deep" : "external"), state: "loading" };
@@ -251,7 +263,9 @@
   async function fetchLib(id, offset) {
     if (offset) { S.lib.state = "loading"; paintResults(); }
     try {
-      const d = await api.search(S.q, S.lang, offset, S.deep ? "deep" : "");
+      const ctrl = new AbortController();
+      libAbort = ctrl;
+      const d = await api.search(S.q, S.lang, offset, S.deep ? "deep" : "", ctrl.signal);
       if (id !== S.run) return;
       S.lib = {
         items: offset ? S.lib.items.concat(d.items || []) : (d.items || []),
@@ -273,12 +287,17 @@
     await pollExt(id, mode, rid, 0);
   }
   async function pollExt(id, mode, rid, tries) {
+    // اگر جستجو عوض شده، حتی اگر تایمر قدیمی اجرا شده باشد، درخواست جدیدی ارسال نمی‌شود
+    if (id !== S.run || rid !== S.extRun) return;
     try {
-      const d = await api.external(S.q, S.lang, mode);
+      const ctrl = new AbortController();
+      extAbort = ctrl;
+      const d = await api.external(S.q, S.lang, mode, ctrl.signal);
       if (id !== S.run || rid !== S.extRun) return;
       if (d.pending) {
         if (tries < EXT_POLLS) {
-          setTimeout(() => pollExt(id, mode, rid, tries + 1), EXT_POLL_MS);
+          clearTimeout(pollTimer);
+          pollTimer = setTimeout(() => { pollTimer = null; pollExt(id, mode, rid, tries + 1); }, EXT_POLL_MS);
           return;
         }
         S.ext = { items: [], total: 0, state: "error", mode };
@@ -442,10 +461,16 @@
     if ([...q].length < 2) { renderSuggest([]); return; }
     suggestTimer = setTimeout(async () => {  // تأخیر بیشتر: هر کلیدزدن درخواست نمی‌فرستد
       const seq = ++suggestSeq;
+      if (sugAbort) sugAbort.abort();  // پیشنهاد قبلی دیگر لازم نیست
+      const ctrl = new AbortController();
+      sugAbort = ctrl;
       try {
-        const d = await api.suggest(q, S.lang);
+        const d = await api.suggest(q, S.lang, ctrl.signal);
         if (seq === suggestSeq && q === S.q) renderSuggest(d.items || []);
-      } catch (_) { renderSuggest([]); }
+      } catch (e) {
+        if (e && e.name === "AbortError") return;  // لغو عمدی: رابط کاربری دست نمی‌خورد
+        renderSuggest([]);
+      }
     }, 600);
   }
 
@@ -494,7 +519,7 @@
     $("clear").hidden = !S.q;
     clearTimeout(S.debounce);
     clearTimeout(S.countTimer);
-    if (!S.q) { renderSuggest([]); showHome(); return; }
+    if (!S.q) { S.run += 1; abortSearchRequests(); renderSuggest([]); showHome(); return; }
     requestSuggest();
     setActions([...S.q].length >= 2);
     if ([...S.q].length < (APP_CONFIG.minQueryChars || 3)) return;

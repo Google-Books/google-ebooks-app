@@ -1,10 +1,13 @@
 // لایه‌ی ارتباط با سرور. هر خطا: ۱) روی صفحه‌ی برنامه با جزئیات نشان داده می‌شود،
 // ۲) برای مالک در تلگرام گزارش می‌شود (مثل گزارش‌های ربات).
+// نسخه‌ی اصلاح‌شده: هر درخواست می‌تواند با AbortSignal لغو شود و یک timeout سراسری دارد.
+// لغو شدن درخواست با خطای AbortError (name) مشخص می‌شود و گزارش خطا نمی‌شود.
 window.api = (function () {
   // آدرس بدون / آخر؛ وگرنه آدرس‌ها // می‌شوند و سرور 404 می‌دهد
   const base = () => String(APP_CONFIG.apiBase || "").replace(/\/+$/, "");
   const initData = () => (window.Telegram && Telegram.WebApp ? Telegram.WebApp.initData : "");
   const short = (v) => String(v ?? "-").slice(0, 160);
+  const REQUEST_TIMEOUT_MS = 30000;
 
   function showDiag(info) {
     let box = document.getElementById("diag");
@@ -48,28 +51,59 @@ window.api = (function () {
     throw err;
   }
 
-  async function call(path, params) {
+  function abortError() {
+    const e = new Error("aborted");
+    e.name = "AbortError";
+    return e;
+  }
+
+  // یک کنترلر برای هر درخواست: با لغو بیرونی یا با timeout متوقف می‌شود
+  function linked(outer) {
+    const ctrl = new AbortController();
+    const onAbort = () => ctrl.abort();
+    if (outer) {
+      if (outer.aborted) ctrl.abort();
+      else outer.addEventListener("abort", onAbort, { once: true });
+    }
+    const timer = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS);
+    return {
+      signal: ctrl.signal,
+      done() {
+        clearTimeout(timer);
+        if (outer) outer.removeEventListener("abort", onAbort);
+      },
+    };
+  }
+
+  async function call(path, params, outerSignal) {
     const url = new URL(base() + "/api" + path);
     Object.entries(params || {}).forEach(([k, v]) => v !== undefined && v !== null && url.searchParams.set(k, v));
-    let res;
+    const link = linked(outerSignal);
     try {
-      res = await fetch(url, { headers: { "x-telegram-init-data": initData() } });
-    } catch (e) {
-      fail(path, "NETWORK_OR_CORS", null, e && e.message ? e.message : e);
+      let res;
+      try {
+        res = await fetch(url, { headers: { "x-telegram-init-data": initData() }, signal: link.signal });
+      } catch (e) {
+        if (e && e.name === "AbortError") throw e;
+        fail(path, "NETWORK_OR_CORS", null, e && e.message ? e.message : e);
+      }
+      const body = await res.json().catch(() => null);
+      if (link.signal.aborted) throw abortError();
+      if (!res.ok) fail(path, "HTTP_ERROR", res.status, body && body.error ? body.error : res.statusText);
+      return body;
+    } finally {
+      link.done();
     }
-    const body = await res.json().catch(() => null);
-    if (!res.ok) fail(path, "HTTP_ERROR", res.status, body && body.error ? body.error : res.statusText);
-    return body;
   }
 
   return {
-    search: (q, lang, offset, mode) => call("/search", { q, lang, offset, mode, limit: APP_CONFIG.pageSize }),
+    search: (q, lang, offset, mode, signal) => call("/search", { q, lang, offset, mode, limit: APP_CONFIG.pageSize }, signal),
     counts: () => call("/counts"),
-    external: (q, lang, mode) => call("/external", { q, lang, mode }),
+    external: (q, lang, mode, signal) => call("/external", { q, lang, mode }, signal),
     covers: (ids) => call("/covers", { ids: ids.join(",") }),
     topics: () => call("/topics"),
     details: (id, lang) => call("/details", { id, lang }),
     book: (id) => call("/book", { id }),
-    suggest: (q, lang) => call("/suggest", { q, lang }),
+    suggest: (q, lang, signal) => call("/suggest", { q, lang }, signal),
   };
 })();
