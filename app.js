@@ -250,14 +250,14 @@
     abortSearchRequests();  // بعد از افزایش S.run: پاسخ‌های قدیمی دیگر «جاری» نیستند
     setMode("results");
     S.lib = { ...emptyLib(), state: "loading" };
-    S.ext = { ...emptyExt(S.deep ? "deep" : "external"), state: "loading" };
+    // جستجوی خارجی خودکار نیست: فقط با کلیک کاربر (دکمه‌ی آبی) شروع می‌شود. عمیق همچنان خودکار است.
+    S.ext = { ...emptyExt(S.deep ? "deep" : "external"), state: "idle" };
     S.slow = false;
     clearTimeout(S.slowTimer);
     S.slowTimer = setTimeout(() => { if (id === S.run) { S.slow = true; paintResults(); } }, SLOW_MS);
     setActions(true);
     paintResults();
     fetchLib(id, 0);
-    fetchExt(id, S.deep ? "deep" : "external");
   }
 
   async function fetchLib(id, offset) {
@@ -328,6 +328,8 @@
         parts.push(`<button class="ext-btn" type="button" disabled><span class="spin"></span>${esc(t("ext_loading"))}</button>`);
       } else if (ext.state === "done" && ext.items.length) {
         parts.push(`<button class="ext-btn" data-ext-open type="button"><span>${esc(t("ext_found", { n: num(ext.total) }))}</span><span class="ext-arrow" aria-hidden="true">‹</span></button>`);
+      } else if (ext.state === "idle") {
+        parts.push(`<button class="ext-btn ext-cta" data-ext-run type="button"><span>${esc(t("ext_cta"))}</span><span class="ext-arrow" aria-hidden="true">‹</span></button>`);
       } else if (ext.state === "error") {
         parts.push(`<div class="ext-status">${esc(t("ext_failed"))} <button class="mini-btn" data-retry="ext" type="button">${esc(t("ext_retry"))}</button></div>`);
       }
@@ -561,9 +563,10 @@
     $("support-x").onclick = () => { $("support-card").hidden = true; };
 
     view.addEventListener("click", (e) => {
-      const el = e.target.closest("[data-kind],[data-back],[data-retry],[data-ext-open],[data-ext-back]");
+      const el = e.target.closest("[data-kind],[data-back],[data-retry],[data-ext-open],[data-ext-back],[data-ext-run]");
       if (!el) return;
       if (el.hasAttribute("data-back")) return goBack();
+      if (el.hasAttribute("data-ext-run")) { fetchExt(S.run, S.deep ? "deep" : "external"); return; }
       if (el.hasAttribute("data-ext-open")) { S.showExt = true; return paintResults(); }
       if (el.hasAttribute("data-ext-back")) { S.showExt = false; return paintResults(); }
       if (el.hasAttribute("data-retry")) {
