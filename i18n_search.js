@@ -126,4 +126,27 @@
   for (const code of Object.keys(M)) {
     window.I18N[code] = Object.assign(window.I18N[code] || {}, M[code]);
   }
+  // کلید دکمه‌ی «نمایش نتایج بیشتر» (ps، ur، hi، bn، ml و prs نیاز به بازبینی متخصص بومی دارند)
+  const LOAD_MORE = {
+    "en": "Show more results",
+    "fa": "نمایش نتایج بیشتر",
+    "prs": "نمایش نتایج بیشتر",
+    "ps": "نور پایلې وګورئ",
+    "ur": "مزید نتائج دکھائیں",
+    "hi": "और परिणाम दिखाएँ",
+    "bn": "আরও ফলাফল দেখুন",
+    "zh": "显示更多结果",
+    "ar": "عرض المزيد من النتائج",
+    "ru": "Показать ещё результаты",
+    "es": "Ver más resultados",
+    "pt": "Ver mais resultados",
+    "fr": "Afficher plus de résultats",
+    "de": "Weitere Ergebnisse anzeigen",
+    "ja": "さらに結果を表示",
+    "ml": "കൂടുതൽ ഫലങ്ങൾ കാണിക്കുക",
+    "he": "הצג עוד תוצאות"
+  };
+  for (const code of Object.keys(LOAD_MORE)) {
+    window.I18N[code] = Object.assign(window.I18N[code] || {}, { load_more: LOAD_MORE[code] });
+  }
 })();

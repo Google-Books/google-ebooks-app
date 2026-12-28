@@ -5,7 +5,8 @@
   const tg = window.Telegram && Telegram.WebApp;
   const view = $("view");
   const THEMES = ["book", "mono", "night", "ocean", "graphite"];
-  const SLOW_MS = 4000;          // بعد از این مدت، پیام «کمی طول کشید» نمایش داده می‌شود
+  const SLOW_MS = 4000;
+  const LIB_BLOCK = 50;          // هر بلوک نتایج تا ۵۰ مورد؛ ادامه فقط با دکمه‌ی «نمایش نتایج بیشتر»          // بعد از این مدت، پیام «کمی طول کشید» نمایش داده می‌شود
   const COUNT_IDLE_MS = 1500;    // جستجوی تایپی وقتی شمرده می‌شود که کاربر این مدت مکث کرده باشد
   const SUPPORT_EVERY = 6;       // هر ششمین جستجوی جدید، پیام حمایت
   const LOCALE = { en: "en-US", fa: "fa-IR", prs: "fa-AF", ps: "ps-AF", ur: "ur-PK", hi: "hi-IN", bn: "bn-BD",
@@ -267,12 +268,15 @@
     fetchLib(id, 0);
   }
 
-  async function fetchLib(id, offset) {
+  // تعداد موردی که در درخواست بعدی گرفته می‌شود: تا رسیدن به بلوک ۵۰تایی با اندازه‌ی صفحه، بعد کل بلوک
+  const nextLimit = (n) => (n >= LIB_BLOCK ? LIB_BLOCK : Math.min(APP_CONFIG.pageSize, LIB_BLOCK - n));
+
+  async function fetchLib(id, offset, limit) {
     if (offset) { S.lib.state = "loading"; paintResults(); }
     try {
       const ctrl = new AbortController();
       libAbort = ctrl;
-      const d = await api.search(S.q, S.lang, offset, S.deep ? "deep" : "", ctrl.signal);
+      const d = await api.search(S.q, S.lang, offset, S.deep ? "deep" : "", ctrl.signal, limit);
       if (id !== S.run) return;
       S.lib = {
         items: offset ? S.lib.items.concat(d.items || []) : (d.items || []),
@@ -345,6 +349,10 @@
       if (lib.state === "error") parts.push(busyLine);
       if (lib.items.length) parts.push(listWithAds(lib.items, (b) => libRow(b)));
       if (pendingLib && lib.items.length) parts.push(`<div class="more"><span class="spin"></span></div>`);
+      // پایان بلوک: دکمه‌ی ادامه، به‌جای اسکرول بی‌پایان
+      if (!pendingLib && lib.items.length >= LIB_BLOCK && lib.next != null) {
+        parts.push(`<div class="more-wrap"><button class="more-btn" data-more="lib" type="button">${esc(t("load_more"))}</button></div>`);
+      }
       if (lib.items.length) parts.push(endAdHtml(lib.items.length, lib.next == null));
       // هیچ نتیجه‌ای نیست: متن «پیدا نشد» و زیرش تبلیغ مربعی، نه صفحه‌ی خالی
       if (lib.state === "done" && !lib.items.length) {
@@ -571,14 +579,15 @@
     $("support-x").onclick = () => { $("support-card").hidden = true; };
 
     view.addEventListener("click", (e) => {
-      const el = e.target.closest("[data-kind],[data-back],[data-retry],[data-ext-open],[data-ext-back],[data-ext-run]");
+      const el = e.target.closest("[data-kind],[data-back],[data-retry],[data-more],[data-ext-open],[data-ext-back],[data-ext-run]");
       if (!el) return;
       if (el.hasAttribute("data-back")) return goBack();
       if (el.hasAttribute("data-ext-run")) { fetchExt(S.run, S.deep ? "deep" : "external"); return; }
       if (el.hasAttribute("data-ext-open")) { S.showExt = true; return paintResults(); }
       if (el.hasAttribute("data-ext-back")) { S.showExt = false; return paintResults(); }
+      if (el.hasAttribute("data-more")) return fetchLib(S.run, S.lib.next, LIB_BLOCK);
       if (el.hasAttribute("data-retry")) {
-        if (el.dataset.retry === "lib") return fetchLib(S.run, S.lib.items.length ? S.lib.next : 0);
+        if (el.dataset.retry === "lib") return fetchLib(S.run, S.lib.items.length ? S.lib.next : 0, nextLimit(S.lib.items.length));
         return fetchExt(S.run, S.ext.mode);
       }
       if (el.dataset.kind === "lib") return openBook(el.dataset.id);
@@ -588,7 +597,8 @@
     // صفحه‌بندی نتایج داخلی هنگام رسیدن به انتهای صفحه
     window.addEventListener("scroll", () => {
       if (S.view !== "results" || !S.lib.next || S.lib.state === "loading") return;
-      if (innerHeight + scrollY > document.body.offsetHeight - 700) fetchLib(S.run, S.lib.next);
+      if (S.lib.items.length >= LIB_BLOCK) return;  // بلوک کامل شده: ادامه فقط با دکمه
+      if (innerHeight + scrollY > document.body.offsetHeight - 700) fetchLib(S.run, S.lib.next, nextLimit(S.lib.items.length));
     }, { passive: true });
 
     $("lang").addEventListener("change", (e) => {
