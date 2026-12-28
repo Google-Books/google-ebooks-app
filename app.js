@@ -5,7 +5,7 @@
   const tg = window.Telegram && Telegram.WebApp;
   const view = $("view");
   const THEMES = ["book", "mono", "night", "ocean", "graphite"];
-  const SLOW_MS = 1200;          // بعد از این مدت، پیام «کمی طول کشید» نمایش داده می‌شود
+  const SLOW_MS = 4000;          // بعد از این مدت، پیام «کمی طول کشید» نمایش داده می‌شود
   const COUNT_IDLE_MS = 1500;    // جستجوی تایپی وقتی شمرده می‌شود که کاربر این مدت مکث کرده باشد
   const SUPPORT_EVERY = 6;       // هر ششمین جستجوی جدید، پیام حمایت
   const LOCALE = { en: "en-US", fa: "fa-IR", prs: "fa-AF", ps: "ps-AF", ur: "ur-PK", hi: "hi-IN", bn: "bn-BD",
@@ -341,7 +341,7 @@
       } else if (ext.state === "error") {
         parts.push(`<div class="ext-status">${esc(t("ext_failed"))} <button class="mini-btn" data-retry="ext" type="button">${esc(t("ext_retry"))}</button></div>`);
       }
-      if (pendingLib && !lib.items.length) parts.push(`<div class="loader"><span></span><span></span><span></span></div>`);
+      if (pendingLib && !lib.items.length) parts.push(`<div class="loader" role="status"><div class="ld-stage"><div class="ld-glow"></div><div class="ld-ring"></div><svg class="ld-book" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5C5.5 4 9 4 12 5.5 15 4 18.5 4 21 5.5V19c-2.5-1.5-6-1.5-9 0-3-1.5-6.5-1.5-9 0z"/><path d="M12 5.5V19"/></svg></div><div class="ld-dots"><i></i><i></i><i></i></div></div>`);
       if (lib.state === "error") parts.push(busyLine);
       if (lib.items.length) parts.push(listWithAds(lib.items, (b) => libRow(b)));
       if (pendingLib && lib.items.length) parts.push(`<div class="more"><span class="spin"></span></div>`);
