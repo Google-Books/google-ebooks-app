@@ -12,7 +12,11 @@
     zh: "zh-CN", ar: "ar", ru: "ru-RU", es: "es-ES", pt: "pt-BR", fr: "fr-FR", de: "de-DE", ja: "ja-JP",
     ml: "ml-IN", he: "he-IL" };
 
-  const emptyLib = () => ({ items: [], next: null, total: 0, capped: false, state: "idle" });
+  const SS = window.SearchState;   // منطق خالص جستجو (search_state.js): طبقه‌بندی خطا
+  // متن خطای نتایج داخلی بر اساس دسته‌ی خطا (کلیدها در i18n_search.js)
+  const LIB_ERROR_KEY = { overloaded: "err_overloaded", timeout: "err_timeout", unavailable: "err_unavailable",
+    failed: "err_failed", network: "err_network", vpn: "err_failed" };
+  const emptyLib = () => ({ items: [], next: null, total: 0, capped: false, state: "idle", error: "" });
   const emptyExt = (mode) => ({ items: [], total: 0, state: "idle", mode });
 
   const S = {
@@ -237,8 +241,11 @@
     pollTimer = null;
     if (libAbort) libAbort.abort();
     if (extAbort) extAbort.abort();
+    // پیشنهاد در حال اجرا هم لازم نیست: جستجوی کامل در اولویت است و نباید با آن رقابت کند
+    if (sugAbort) sugAbort.abort();
     libAbort = null;
     extAbort = null;
+    sugAbort = null;
   }
 
   function startSearch(deep) {
@@ -269,11 +276,12 @@
       if (id !== S.run) return;
       S.lib = {
         items: offset ? S.lib.items.concat(d.items || []) : (d.items || []),
-        next: d.next_offset ?? null, total: d.total || 0, capped: !!d.capped, state: "done",
+        next: d.next_offset ?? null, total: d.total || 0, capped: !!d.capped, state: "done", error: "",
       };
-    } catch (_) {
-      if (id !== S.run) return;
+    } catch (e) {
+      if (id !== S.run) return;  // پاسخ یا خطای جستجوی قدیمی نادیده گرفته می‌شود
       S.lib.state = "error";
+      S.lib.error = SS.classifyError(e);
     }
     paintResults();
   }
@@ -316,7 +324,7 @@
     const { lib, ext } = S;
     const pendingLib = lib.state === "loading";
     const pending = pendingLib || ext.state === "loading";
-    const busyLine = `<div class="ext-status">${esc(t("error"))} <button class="mini-btn" data-retry="lib" type="button">${esc(t("retry"))}</button></div>`;
+    const busyLine = `<div class="ext-status">${esc(t(LIB_ERROR_KEY[lib.error] || "err_failed"))} <button class="mini-btn" data-retry="lib" type="button">${esc(t("retry"))}</button></div>`;
     const parts = [];
 
     if (!S.showExt) {

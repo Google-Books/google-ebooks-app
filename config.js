@@ -9,7 +9,7 @@ window.APP_CONFIG = {
   pageSize: 20,
   minQueryChars: 3,
   socialBarUrl: "https://bauval.org/14/684090b51c059c621dc96fe4253ab775",
-  debounceMs: 250,
+  debounceMs: 450,        // مکث بعد از آخرین کلیدزدن پیش از جستجوی خودکار؛ Enter و دکمه‌ی جستجو فوری‌اند
   topicBooks: 7,
   dailyInternalSearchLimit: 5,
   dailyExternalSearchLimit: 1,
