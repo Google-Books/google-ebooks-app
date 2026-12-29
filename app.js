@@ -276,7 +276,22 @@
     try {
       const ctrl = new AbortController();
       libAbort = ctrl;
-      const d = await api.search(S.q, S.lang, offset, S.deep ? "deep" : "", ctrl.signal, limit);
+      const ask = (quick) => api.search(S.q, S.lang, offset, S.deep ? "deep" : "", ctrl.signal, limit, quick);
+      let d = null;
+      if (!offset && !S.deep) {
+        // مرحله‌ی ۱: نتایج جستجوی اصلی فوراً. خطای این مرحله نهایی نیست.
+        try { d = await ask(true); } catch (_) { d = null; }
+        if (id !== S.run) return;
+        if (d && d.partial) {
+          if ((d.items || []).length) {
+            S.lib = { items: d.items, next: null, total: d.total || 0, capped: true, state: "loading", error: "" };
+            paintResults();
+          }
+          d = null;
+        }
+      }
+      // مرحله‌ی ۲: نتیجه‌ی کامل (موارد مرحله‌ی ۱ در ابتدای آن می‌مانند)
+      if (!d) d = await ask(false);
       if (id !== S.run) return;
       S.lib = {
         items: offset ? S.lib.items.concat(d.items || []) : (d.items || []),
