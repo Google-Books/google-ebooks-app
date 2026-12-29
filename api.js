@@ -103,7 +103,7 @@ window.api = (function () {
   }
 
   return {
-    search: (q, lang, offset, mode, signal, limit, quick) => call("/search", { q, lang, offset, mode, limit: limit || APP_CONFIG.pageSize, quick: quick ? 1 : undefined }, signal),
+    search: (q, lang, offset, mode, signal, limit, stage) => call("/search", { q, lang, offset, mode, limit: limit || APP_CONFIG.pageSize, stage: stage || undefined }, signal),
     counts: () => call("/counts"),
     external: (q, lang, mode, signal) => call("/external", { q, lang, mode }, signal),
     covers: (ids) => call("/covers", { ids: ids.join(",") }),

@@ -273,35 +273,75 @@
 
   async function fetchLib(id, offset, limit) {
     if (offset) { S.lib.state = "loading"; paintResults(); }
+    // مرحله: exact = نتایج دقیق، similar = مشابه‌ها، all = مثل قبل (عمیق یا سرور قدیمی)
+    let phase = offset ? (S.lib.phase || "all") : (S.deep ? "all" : "exact");
     try {
       const ctrl = new AbortController();
       libAbort = ctrl;
-      const ask = (quick) => api.search(S.q, S.lang, offset, S.deep ? "deep" : "", ctrl.signal, limit, quick);
+      const ask = (stage) => api.search(S.q, S.lang, offset, S.deep ? "deep" : "", ctrl.signal, limit, stage);
       let d = null;
-      if (!offset && !S.deep) {
-        // مرحله‌ی ۱: نتایج جستجوی اصلی فوراً. خطای این مرحله نهایی نیست.
-        try { d = await ask(true); } catch (_) { d = null; }
+      if (phase !== "all") {
+        try { d = await ask(phase); } catch (e) { if (offset) throw e; }
         if (id !== S.run) return;
-        if (d && d.partial) {
-          if ((d.items || []).length) {
-            S.lib = { items: d.items, next: null, total: d.total || 0, capped: true, state: "loading", error: "" };
-            paintResults();
-          }
-          d = null;
+        if (offset) {
+          if (d.stage !== phase) throw new Error("stage");
+        } else if (d && !d.stage) {
+          phase = "all";               // سرور قدیمی: پاسخ کامل است
+        } else if (!d || d.stage !== "exact" || !(d.items || []).length) {
+          d = null; phase = "all";     // نتیجه‌ی دقیق نبود: همان جستجوی کامل
         }
       }
-      // مرحله‌ی ۲: نتیجه‌ی کامل (موارد مرحله‌ی ۱ در ابتدای آن می‌مانند)
-      if (!d) d = await ask(false);
+      if (!d) d = await ask();
       if (id !== S.run) return;
+      const items = offset ? S.lib.items.concat(d.items || []) : (d.items || []);
+      const base = phase === "similar" ? S.lib.base : 0;
       S.lib = {
-        items: offset ? S.lib.items.concat(d.items || []) : (d.items || []),
-        next: d.next_offset ?? null, total: d.total || 0, capped: !!d.capped, state: "done", error: "",
+        items, next: d.next_offset ?? null, total: base + (d.total || 0), capped: !!d.capped,
+        state: "done", error: "", phase, base, extra: null, more: "",
       };
     } catch (e) {
       if (id !== S.run) return;  // پاسخ یا خطای جستجوی قدیمی نادیده گرفته می‌شود
       S.lib.state = "error";
       S.lib.error = SS.classifyError(e);
     }
+    paintResults();
+    if (S.lib.state === "done" && S.lib.phase === "exact" && S.lib.next == null) loadSimilar(id);
+  }
+
+  // بعد از تمام شدن نتایج دقیق، مشابه‌ها در پس‌زمینه جستجو می‌شوند؛ اگر چیزی بود دکمه ظاهر می‌شود
+  async function loadSimilar(id, showNow) {
+    const lib = S.lib;
+    lib.more = "pending";
+    paintResults();
+    try {
+      const ctrl = new AbortController();
+      libAbort = ctrl;
+      const d = await api.search(S.q, S.lang, 0, "", ctrl.signal, LIB_BLOCK, "similar");
+      if (id !== S.run) return;
+      if (d.stage !== "similar") throw new Error("stage");
+      lib.extra = d;
+      lib.more = (d.items || []).length ? "ready" : "";
+      if (!lib.more) lib.capped = false;
+      if (showNow && lib.more) return addSimilar();
+    } catch (_) {
+      if (id !== S.run) return;
+      lib.more = "failed";      // دکمه می‌ماند تا کاربر دوباره تلاش کند
+    }
+    paintResults();
+  }
+
+  // افزودن مشابه‌ها زیر همین فهرست، بدون بازسازی جستجو یا تازه شدن صفحه
+  function addSimilar() {
+    const lib = S.lib, d = lib.extra;
+    const seen = new Set(lib.items.map((b) => b.id));
+    lib.base = lib.items.length;
+    lib.items = lib.items.concat(d.items.filter((b) => !seen.has(b.id)));
+    lib.total = lib.base + (d.total || 0);
+    lib.next = d.next_offset ?? null;
+    lib.capped = lib.next != null;
+    lib.phase = "similar";
+    lib.extra = null;
+    lib.more = "";
     paintResults();
   }
 
@@ -365,8 +405,12 @@
       if (lib.items.length) parts.push(listWithAds(lib.items, (b) => libRow(b)));
       if (pendingLib && lib.items.length) parts.push(`<div class="more"><span class="spin"></span></div>`);
       // پایان بلوک: دکمه‌ی ادامه، به‌جای اسکرول بی‌پایان
-      if (!pendingLib && lib.items.length >= LIB_BLOCK && lib.next != null) {
+      if (!pendingLib && (lib.items.length >= LIB_BLOCK || lib.phase === "similar") && lib.next != null) {
         parts.push(`<div class="more-wrap"><button class="more-btn" data-more="lib" type="button">${esc(t("load_more"))}</button></div>`);
+      }
+      if (lib.more === "pending") parts.push(`<div class="more"><span class="spin"></span></div>`);
+      if (lib.more === "ready" || lib.more === "failed") {
+        parts.push(`<div class="more-wrap"><button class="more-btn" data-similar type="button">${esc(t("load_more"))}</button></div>`);
       }
       if (lib.items.length) parts.push(endAdHtml(lib.items.length, lib.next == null));
       // هیچ نتیجه‌ای نیست: متن «پیدا نشد» و زیرش تبلیغ مربعی، نه صفحه‌ی خالی
@@ -594,13 +638,14 @@
     $("support-x").onclick = () => { $("support-card").hidden = true; };
 
     view.addEventListener("click", (e) => {
-      const el = e.target.closest("[data-kind],[data-back],[data-retry],[data-more],[data-ext-open],[data-ext-back],[data-ext-run]");
+      const el = e.target.closest("[data-kind],[data-back],[data-retry],[data-more],[data-similar],[data-ext-open],[data-ext-back],[data-ext-run]");
       if (!el) return;
       if (el.hasAttribute("data-back")) return goBack();
       if (el.hasAttribute("data-ext-run")) { fetchExt(S.run, S.deep ? "deep" : "external"); return; }
       if (el.hasAttribute("data-ext-open")) { S.showExt = true; return paintResults(); }
       if (el.hasAttribute("data-ext-back")) { S.showExt = false; return paintResults(); }
       if (el.hasAttribute("data-more")) return fetchLib(S.run, S.lib.next, LIB_BLOCK);
+      if (el.hasAttribute("data-similar")) return S.lib.more === "ready" ? addSimilar() : loadSimilar(S.run, true);
       if (el.hasAttribute("data-retry")) {
         if (el.dataset.retry === "lib") return fetchLib(S.run, S.lib.items.length ? S.lib.next : 0, nextLimit(S.lib.items.length));
         return fetchExt(S.run, S.ext.mode);
@@ -612,7 +657,7 @@
     // صفحه‌بندی نتایج داخلی هنگام رسیدن به انتهای صفحه
     window.addEventListener("scroll", () => {
       if (S.view !== "results" || !S.lib.next || S.lib.state === "loading") return;
-      if (S.lib.items.length >= LIB_BLOCK) return;  // بلوک کامل شده: ادامه فقط با دکمه
+      if (S.lib.items.length >= LIB_BLOCK || S.lib.phase === "similar") return;  // بلوک کامل شده: ادامه فقط با دکمه
       if (innerHeight + scrollY > document.body.offsetHeight - 700) fetchLib(S.run, S.lib.next, nextLimit(S.lib.items.length));
     }, { passive: true });
 
